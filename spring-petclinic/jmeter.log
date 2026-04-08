@@ -1,0 +1,49 @@
+2026-03-10 22:32:46,407 INFO o.a.j.u.JMeterUtils: Setting Locale to en_EN
+2026-03-10 22:32:46,420 INFO o.a.j.JMeter: Loading user properties from: /Users/marco/Downloads/apache-jmeter-5.6.3/bin/user.properties
+2026-03-10 22:32:46,420 INFO o.a.j.JMeter: Loading system properties from: /Users/marco/Downloads/apache-jmeter-5.6.3/bin/system.properties
+2026-03-10 22:32:46,422 INFO o.a.j.JMeter: Copyright (c) 1998-2024 The Apache Software Foundation
+2026-03-10 22:32:46,423 INFO o.a.j.JMeter: Version 5.6.3
+2026-03-10 22:32:46,423 INFO o.a.j.JMeter: java.version=24.0.1
+2026-03-10 22:32:46,423 INFO o.a.j.JMeter: java.vm.name=OpenJDK 64-Bit Server VM
+2026-03-10 22:32:46,423 INFO o.a.j.JMeter: os.name=Mac OS X
+2026-03-10 22:32:46,423 INFO o.a.j.JMeter: os.arch=aarch64
+2026-03-10 22:32:46,423 INFO o.a.j.JMeter: os.version=14.5
+2026-03-10 22:32:46,423 INFO o.a.j.JMeter: file.encoding=UTF-8
+2026-03-10 22:32:46,423 INFO o.a.j.JMeter: java.awt.headless=null
+2026-03-10 22:32:46,423 INFO o.a.j.JMeter: Max memory     =1073741824
+2026-03-10 22:32:46,423 INFO o.a.j.JMeter: Available Processors =8
+2026-03-10 22:32:46,429 INFO o.a.j.JMeter: Default Locale=English (EN)
+2026-03-10 22:32:46,429 INFO o.a.j.JMeter: JMeter  Locale=English (EN)
+2026-03-10 22:32:46,429 INFO o.a.j.JMeter: JMeterHome=/Users/marco/Downloads/apache-jmeter-5.6.3
+2026-03-10 22:32:46,429 INFO o.a.j.JMeter: user.dir  =/Users/marco/git/ZHAW/spring-petclinic
+2026-03-10 22:32:46,429 INFO o.a.j.JMeter: PWD       =/Users/marco/git/ZHAW/spring-petclinic
+2026-03-10 22:32:46,431 INFO o.a.j.JMeter: IP: 127.0.0.1 Name: MMBA.local FullName: localhost
+2026-03-10 22:32:46,436 INFO o.a.j.JMeter: Loaded icon properties from org/apache/jmeter/images/icon.properties
+2026-03-10 22:32:46,669 INFO o.a.j.JMeterGuiLauncher: Setting LAF to: com.github.weisj.darklaf.DarkLaf:com.github.weisj.darklaf.theme.DarculaTheme
+2026-03-10 23:14:40,407 INFO o.a.j.e.StandardJMeterEngine: Running the test!
+2026-03-10 23:14:40,409 INFO o.a.j.s.SampleEvent: List of sample_variables: []
+2026-03-10 23:14:40,409 INFO o.a.j.s.SampleEvent: List of sample_variables: []
+2026-03-10 23:14:40,411 INFO o.a.j.e.u.CompoundVariable: Note: Function class names must contain the string: '.functions.'
+2026-03-10 23:14:40,411 INFO o.a.j.e.u.CompoundVariable: Note: Function class names must not contain the string: '.gui.'
+2026-03-10 23:14:40,455 INFO o.a.j.g.u.JMeterMenuBar: setRunning(true, *local*)
+2026-03-10 23:14:40,515 INFO o.a.j.e.StandardJMeterEngine: No enabled thread groups found
+2026-03-10 23:14:40,515 INFO o.a.j.e.StandardJMeterEngine: Notifying test listeners of end of test
+2026-03-10 23:14:40,516 INFO o.a.j.s.FileServer: Default base='/Users/marco/git/ZHAW/spring-petclinic'
+2026-03-10 23:14:40,516 INFO o.a.j.g.u.JMeterMenuBar: setRunning(false, *local*)
+2026-03-10 23:15:11,452 INFO o.a.j.g.a.t.TemplateManager: Reading templates from: /Users/marco/Downloads/apache-jmeter-5.6.3/bin/templates/templates.xml
+2026-03-10 23:15:23,554 INFO o.a.j.g.a.Load: Loading file: /Users/marco/Downloads/apache-jmeter-5.6.3/bin/templates/build-web-test-plan.jmx
+2026-03-10 23:15:23,675 INFO o.a.j.s.SaveService: Testplan (JMX) version: 2.2. Testlog (JTL) version: 2.2
+2026-03-10 23:15:23,693 INFO o.a.j.s.SaveService: Using SaveService properties version 5.0
+2026-03-10 23:15:23,694 INFO o.a.j.s.SaveService: Using SaveService properties file encoding UTF-8
+2026-03-10 23:15:23,694 INFO o.a.j.s.SaveService: Loading file: /Users/marco/Downloads/apache-jmeter-5.6.3/bin/templates/build-web-test-plan.jmx
+2026-03-10 23:15:23,704 INFO o.a.j.p.h.c.CookieManager: Settings: Delete null: true Check: true Allow variable: true Save: false Prefix: COOKIE_
+2026-03-10 23:15:23,707 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/html is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-03-10 23:15:23,707 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for application/xhtml+xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-03-10 23:15:23,707 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for application/xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-03-10 23:15:23,707 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/xml is org.apache.jmeter.protocol.http.parser.LagartoBasedHtmlParser
+2026-03-10 23:15:23,708 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/vnd.wap.wml is org.apache.jmeter.protocol.http.parser.RegexpHTMLParser
+2026-03-10 23:15:23,708 INFO o.a.j.p.h.s.HTTPSamplerBase: Parser for text/css is org.apache.jmeter.protocol.http.parser.CssParser
+2026-03-10 23:15:23,802 INFO o.a.j.s.SampleResult: Note: Sample TimeStamps are START times
+2026-03-10 23:15:23,802 INFO o.a.j.s.SampleResult: sampleresult.default.encoding is set to UTF-8
+2026-03-10 23:15:23,802 INFO o.a.j.s.SampleResult: sampleresult.useNanoTime=true
+2026-03-10 23:15:23,802 INFO o.a.j.s.SampleResult: sampleresult.nanoThreadSleep=5000
