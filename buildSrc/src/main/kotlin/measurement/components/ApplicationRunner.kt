@@ -34,6 +34,7 @@ class ApplicationRunner(private val petclinicDir: File, private val logFile: Fil
     fun start(port: Int) {
         FileUtils.ensureDir((logFile.parentFile ?: File("/tmp")).absolutePath)
         val wrapper = when {
+            isWindows() && File(petclinicDir, "gradlew.bat").exists() -> "gradlew.bat"
             File(petclinicDir, "gradlew").exists() -> "./gradlew"
             File(petclinicDir, "gradlew.bat").exists() -> "gradlew.bat"
             else -> "gradle"
@@ -98,6 +99,8 @@ class ApplicationRunner(private val petclinicDir: File, private val logFile: Fil
             discoveredPid?.let { pid ->
                 if (!isWindows()) {
                     ProcessBuilder(listOf("bash", "-lc", "kill $pid")).start().waitFor(5, TimeUnit.SECONDS)
+                } else {
+                    ProcessBuilder(listOf("taskkill", "/F", "/PID", pid.toString())).start().waitFor(5, TimeUnit.SECONDS)
                 }
             }
         } catch (_: Exception) {

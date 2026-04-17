@@ -15,6 +15,8 @@ tasks.register<BuildJoularCoreTask>("buildJoularCore") {
 }
 
 tasks.register<RunMeasuredScenarioTask>("runMeasuredScenario") {
+    doNotTrackState("This task launches external processes and should not participate in incremental state tracking")
+
     dependsOn("buildJoularCore")
 
     petclinicDir.set(layout.projectDirectory.dir("spring-petclinic"))
