@@ -126,9 +126,16 @@ class ApplicationRunner(private val petclinicDir: File, private val logFile: Fil
          * Uses lsof -ti tcp:<port> on macOS/Linux; returns empty set on unsupported platforms.
          */
         fun findPidsListeningOnPort(port: Int): Set<Long> {
-            if (isWindows()) return emptySet()
+            val cmd = if (isWindows()) {
+                listOf(
+                    "powershell",
+                    "-Command",
+                    "Get-NetTCPConnection -LocalPort $port | Select-Object -ExpandProperty OwningProcess"
+                )
+            } else {
+                listOf("lsof", "-ti", "tcp:$port")
+            }
             return try {
-                val cmd = listOf("lsof", "-ti", "tcp:$port")
                 val p = ProcessBuilder(cmd).start()
                 val output = p.inputStream.bufferedReader().readText().trim()
                 p.waitFor(2, TimeUnit.SECONDS)
