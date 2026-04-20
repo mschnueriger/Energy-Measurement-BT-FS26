@@ -23,11 +23,42 @@ class LoadGenerator {
      * @param summaryFile file to which k6 summary JSON will be written
      * @param stdoutLog file to capture k6 stdout/stderr
      */
+    /**
+     * Run a short prewarm of the scenario to populate caches / JIT.
+     *
+     * @param durationSeconds duration of the prewarm run in seconds
+     */
+    fun prewarmScenario(scenarioFile: File, targetPort: Int, stdoutLog: File, durationSeconds: Int = 20) {
+        FileUtils.ensureDir((stdoutLog.parentFile ?: File("/tmp")).absolutePath)
+        val logFile = stdoutLog
+        FileUtils.ensureDir(logFile.parent ?: "/tmp")
+
+        val cmd = listOf("k6", "run", "-d", "${durationSeconds}s", "--summary-export", "/dev/null", scenarioFile.absolutePath)
+
+        val pb = ProcessBuilder(cmd)
+            .redirectOutput(ProcessBuilder.Redirect.appendTo(logFile))
+            .redirectErrorStream(true)
+
+        val process = try {
+            pb.start()
+        } catch (e: Exception) {
+            println("k6 prewarm failed to start: ${e.message}")
+            return
+        }
+
+        try {
+            process.waitFor(1, java.util.concurrent.TimeUnit.MINUTES)
+        } catch (_: Exception) {
+        }
+    }
+
+    /**
+     * Run the full measurement scenario, writing summary and stdout artifacts.
+     */
     fun runScenario(scenarioFile: File, targetPort: Int, summaryFile: File, stdoutLog: File) {
         FileUtils.ensureDir(summaryFile.parent ?: "/tmp")
         FileUtils.ensureDir((stdoutLog.parentFile ?: File("/tmp")).absolutePath)
 
-        val baseUrl = "http://localhost:$targetPort"
         val logFile = stdoutLog
         FileUtils.ensureDir(logFile.parent ?: "/tmp")
 

@@ -7,6 +7,7 @@ import measurement.model.MeasurementConfig
 import measurement.model.RunLayout
 import measurement.util.FileUtils
 import measurement.util.HttpUtils
+import java.io.File
 import java.lang.System.currentTimeMillis
 
 /**
@@ -20,6 +21,9 @@ class MeasurementRunner(private val config: MeasurementConfig) {
     fun run() {
         val startedAt = currentTimeMillis()
         val layout = RunLayout.create(config.resultsRootDir, config.scenarioFile.nameWithoutExtension)
+
+        var prewarmStartedAt: Long? = null
+        var prewarmFinishedAt: Long? = null
 
         var appRunner: ApplicationRunner? = null
         var profiler: EnergyProfiler? = null
@@ -61,12 +65,27 @@ class MeasurementRunner(private val config: MeasurementConfig) {
             // record it on the runner for best-effort shutdown
             appRunner.setDiscoveredPid(appPid)
 
+            // Pre-warm the scenario to allow caches/JIT optimizations before measuring
+            try {
+                prewarmStartedAt = currentTimeMillis()
+                val prewarmLog = File(layout.runDir, "k6-prewarm-stdout.log")
+                FileUtils.ensureDir(prewarmLog.parent ?: layout.runDir.absolutePath)
+                val prewarmGen = LoadGenerator()
+                // run a short prewarm (20s) — adjust duration as needed
+                prewarmGen.prewarmScenario(config.scenarioFile, config.appPort, prewarmLog, durationSeconds = 20)
+                prewarmFinishedAt = currentTimeMillis()
+            } catch (e: Exception) {
+                prewarmFinishedAt = currentTimeMillis()
+                // do not fail; record note and continue to measurement
+                errorNote = errorNote?.let { "$it; prewarm failed: ${e.message}" } ?: "prewarm failed: ${e.message}"
+            }
+
             // 4) start JoularCore profiling
             try {
                 profiler = EnergyProfiler()
                 profiler.start(config.joularCoreExecutablePath, appPid, layout.joularCoreCsv)
             } catch (e: Exception) {
-                errorNote = "Failed to start EnergyProfiler: ${e.message}"
+                errorNote = errorNote?.let { "$it; Failed to start EnergyProfiler: ${e.message}" } ?: "Failed to start EnergyProfiler: ${e.message}"
             }
 
             // 5) run the k6 scenario (if profiler start failed we still attempt load)
@@ -127,6 +146,8 @@ class MeasurementRunner(private val config: MeasurementConfig) {
                 append("  \"scenarioName\": \"${config.scenarioFile.name}\",\n")
                 append("  \"scenarioFile\": \"${config.scenarioFile.absolutePath}\",\n")
                 append("  \"startedAt\": $startedAt,\n")
+                append("  \"prewarmStartedAt\": ${prewarmStartedAt ?: "null"},\n")
+                append("  \"prewarmFinishedAt\": ${prewarmFinishedAt ?: "null"},\n")
                 append("  \"finishedAt\": $finishedAt,\n")
                 append("  \"appPort\": ${config.appPort},\n")
                 append("  \"appPid\": $appPidJson,\n")
