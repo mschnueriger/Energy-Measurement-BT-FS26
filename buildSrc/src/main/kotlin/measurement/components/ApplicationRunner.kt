@@ -122,8 +122,14 @@ class ApplicationRunner(private val petclinicDir: File, private val logFile: Fil
 
     companion object {
         /**
-         * Returns set of PIDs currently listening on the given TCP port.
-         * Uses lsof -ti tcp:<port> on macOS/Linux; returns empty set on unsupported platforms.
+         * Returns the set of PIDs currently listening on the given TCP [port].
+         *
+         * Platform support:
+         *  - **macOS / Linux**: uses `lsof -ti tcp:<port>`
+         *  - **Windows**: uses PowerShell `Get-NetTCPConnection -LocalPort <port>`
+         *
+         * Returns an empty set if the command fails, produces no output, or the current
+         * platform does not provide one of the above tools.
          */
         fun findPidsListeningOnPort(port: Int): Set<Long> {
             val cmd = if (isWindows()) {
