@@ -34,8 +34,8 @@ class ApplicationRunner(private val petclinicDir: File, private val logFile: Fil
     fun start(port: Int) {
         FileUtils.ensureDir((logFile.parentFile ?: File("/tmp")).absolutePath)
         val wrapper = when {
+            isWindows() && File(petclinicDir, "gradlew.bat").exists() -> "gradlew.bat"
             File(petclinicDir, "gradlew").exists() -> "./gradlew"
-            File(petclinicDir, "gradlew.bat").exists() -> "gradlew.bat"
             else -> "gradle"
         }
 
@@ -98,6 +98,8 @@ class ApplicationRunner(private val petclinicDir: File, private val logFile: Fil
             discoveredPid?.let { pid ->
                 if (!isWindows()) {
                     ProcessBuilder(listOf("bash", "-lc", "kill $pid")).start().waitFor(5, TimeUnit.SECONDS)
+                } else {
+                    ProcessBuilder(listOf("taskkill", "/F", "/PID", pid.toString())).start().waitFor(5, TimeUnit.SECONDS)
                 }
             }
         } catch (_: Exception) {
@@ -119,13 +121,26 @@ class ApplicationRunner(private val petclinicDir: File, private val logFile: Fil
 
     companion object {
         /**
-         * Returns set of PIDs currently listening on the given TCP port.
-         * Uses lsof -ti tcp:<port> on macOS/Linux; returns empty set on unsupported platforms.
+         * Returns the set of PIDs currently listening on the given TCP [port].
+         *
+         * Platform support:
+         *  - **macOS / Linux**: uses `lsof -ti tcp:<port>`
+         *  - **Windows**: uses PowerShell `Get-NetTCPConnection -LocalPort <port>`
+         *
+         * Returns an empty set if the command fails, produces no output, or the current
+         * platform does not provide one of the above tools.
          */
         fun findPidsListeningOnPort(port: Int): Set<Long> {
-            if (isWindows()) return emptySet()
+            val cmd = if (isWindows()) {
+                listOf(
+                    "powershell",
+                    "-Command",
+                    "Get-NetTCPConnection -LocalPort $port | Select-Object -ExpandProperty OwningProcess"
+                )
+            } else {
+                listOf("lsof", "-ti", "tcp:$port")
+            }
             return try {
-                val cmd = listOf("lsof", "-ti", "tcp:$port")
                 val p = ProcessBuilder(cmd).start()
                 val output = p.inputStream.bufferedReader().readText().trim()
                 p.waitFor(2, TimeUnit.SECONDS)
