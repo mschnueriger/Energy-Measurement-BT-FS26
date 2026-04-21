@@ -36,7 +36,6 @@ class ApplicationRunner(private val petclinicDir: File, private val logFile: Fil
         val wrapper = when {
             isWindows() && File(petclinicDir, "gradlew.bat").exists() -> "gradlew.bat"
             File(petclinicDir, "gradlew").exists() -> "./gradlew"
-            File(petclinicDir, "gradlew.bat").exists() -> "gradlew.bat"
             else -> "gradle"
         }
 
