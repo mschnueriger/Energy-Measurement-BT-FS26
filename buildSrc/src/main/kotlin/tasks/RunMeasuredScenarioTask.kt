@@ -42,6 +42,12 @@ open class RunMeasuredScenarioTask : DefaultTask() {
     @get:OutputDirectory
     val resultsRootDir: DirectoryProperty = project.objects.directoryProperty()
 
+    @get:Input
+    val iterations: Property<Int> = project.objects.property(Int::class.java).convention(0)
+
+    @get:Input
+    val prewarmIterations: Property<Int> = project.objects.property(Int::class.java).convention(0)
+
     @TaskAction
     fun runMeasuredScenario() {
         val config = MeasurementConfig(
@@ -49,7 +55,9 @@ open class RunMeasuredScenarioTask : DefaultTask() {
             scenarioFile = scenarioFile.asFile.get(),
             appPort = appPort.get(),
             joularCoreExecutablePath = joularCoreExecutablePath.get(),
-            resultsRootDir = resultsRootDir.asFile.get()
+            resultsRootDir = resultsRootDir.asFile.get(),
+            iterations = iterations.get().let { if (it > 0) it else null },
+            prewarmIterations = prewarmIterations.get().let { if (it > 0) it else null }
         )
 
         // Delegate orchestration to the non-Gradle class

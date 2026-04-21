@@ -71,8 +71,15 @@ class MeasurementRunner(private val config: MeasurementConfig) {
                 val prewarmLog = File(layout.runDir, "k6-prewarm-stdout.log")
                 FileUtils.ensureDir(prewarmLog.parent ?: layout.runDir.absolutePath)
                 val prewarmGen = LoadGenerator()
-                // run a short prewarm (20s) — adjust duration as needed
-                prewarmGen.prewarmScenario(config.scenarioFile, config.appPort, prewarmLog, durationSeconds = 20)
+                // run a short prewarm — if prewarmIterations is provided use iteration-based prewarm,
+                // otherwise fall back to duration-based (20s) for backwards compatibility
+                prewarmGen.prewarmScenario(
+                    config.scenarioFile,
+                    config.appPort,
+                    prewarmLog,
+                    durationSeconds = 20,
+                    iterations = config.prewarmIterations
+                )
                 prewarmFinishedAt = currentTimeMillis()
             } catch (e: Exception) {
                 prewarmFinishedAt = currentTimeMillis()
@@ -91,7 +98,13 @@ class MeasurementRunner(private val config: MeasurementConfig) {
             // 5) run the k6 scenario (if profiler start failed we still attempt load)
             try {
                 val loadGen = LoadGenerator()
-                loadGen.runScenario(config.scenarioFile, config.appPort, layout.k6SummaryJson, layout.k6StdoutLog)
+                loadGen.runScenario(
+                    config.scenarioFile,
+                    config.appPort,
+                    layout.k6SummaryJson,
+                    layout.k6StdoutLog,
+                    iterations = config.iterations
+                )
             } catch (e: Exception) {
                 errorNote = errorNote?.let { "$it; k6 failed: ${e.message}" } ?: "k6 failed: ${e.message}"
             }

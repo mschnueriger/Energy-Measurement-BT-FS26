@@ -1,9 +1,12 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 
+// Note: the `iterations` value in the script-level `options` can be overridden
+// by passing `--iterations` to the k6 CLI. The Gradle task will add
+// `--iterations N` when you run `./gradlew runMeasuredScenario -Piterations=N`.
 export const options = {
     vus: 1,
-    iterations: 20,
+    iterations: 20, // see comment above
 };
 
 const baseUrl = __ENV.BASE_URL || 'http://localhost:8080';

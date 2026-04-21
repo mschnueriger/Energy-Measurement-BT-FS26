@@ -27,6 +27,9 @@ tasks.register<RunMeasuredScenarioTask>("runMeasuredScenario") {
     appPort.set(8080)
     joularCoreExecutablePath.set(joularCoreExecutablePathProvider)
     resultsRootDir.set(layout.buildDirectory.dir("measurements"))
+    // Optional CLI properties (pass via -Piterations=100 -PprewarmIterations=5)
+    project.findProperty("iterations")?.toString()?.toIntOrNull()?.let { iterations.set(it) }
+    project.findProperty("prewarmIterations")?.toString()?.toIntOrNull()?.let { prewarmIterations.set(it) }
 }
 
 tasks.register<JavaExec>("runJoularCoreAnalyzer") {

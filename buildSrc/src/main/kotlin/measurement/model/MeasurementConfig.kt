@@ -12,5 +12,9 @@ data class MeasurementConfig(
     val scenarioFile: File,
     val appPort: Int,
     val joularCoreExecutablePath: String,
-    val resultsRootDir: File
+    val resultsRootDir: File,
+    /** Number of iterations for the measured k6 run. If null or <=0 then iterations are not forced. */
+    val iterations: Int? = null,
+    /** Number of iterations for the prewarm k6 run. If null or <=0 then duration-based prewarm is used. */
+    val prewarmIterations: Int? = null
 )
