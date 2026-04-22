@@ -3,14 +3,17 @@ package measurement.util
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
-import java.time.Instant
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 object FileUtils {
+    private val dateTimeFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy-HH-mm-ss")
+
     /**
      * Return a compact timestamp suitable for filenames.
      * Uses epoch millis to avoid characters that are problematic in filenames.
      */
-    fun timestampNow(): String = Instant.now().toEpochMilli().toString()
+    fun timestampNow(): String = LocalDateTime.now().format(dateTimeFormatter)
 
     fun ensureDir(path: String): File {
         val dir = File(path)
