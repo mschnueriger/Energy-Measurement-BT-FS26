@@ -1,0 +1,155 @@
+{
+    "metrics": {
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 100,
+            "value": 0
+        },
+        "http_req_connecting": {
+            "min": 0,
+            "med": 0,
+            "max": 0.5696,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.005696
+        },
+        "http_req_blocked": {
+            "med": 0,
+            "max": 14.2835,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.142835,
+            "min": 0
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0
+        },
+        "http_reqs": {
+            "count": 100,
+            "rate": 4.368738764559559
+        },
+        "http_req_receiving": {
+            "avg": 0.5659680000000001,
+            "min": 0,
+            "med": 0.5576,
+            "max": 1.5506,
+            "p(90)": 0.98941,
+            "p(95)": 1.0694099999999995
+        },
+        "checks": {
+            "fails": 0,
+            "passes": 100,
+            "value": 1
+        },
+        "vus_max": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "data_received": {
+            "count": 445959,
+            "rate": 19482.783707042163
+        },
+        "iteration_duration": {
+            "max": 1211.0553,
+            "p(90)": 1193.6724399999998,
+            "p(95)": 1197.92516,
+            "avg": 1144.4950750000003,
+            "min": 1103.3237,
+            "med": 1137.25415
+        },
+        "http_req_waiting": {
+            "max": 71.1776,
+            "p(90)": 44.46393000000002,
+            "p(95)": 53.16968499999999,
+            "avg": 28.031224000000005,
+            "min": 13.0314,
+            "med": 23.788200000000003
+        },
+        "http_req_sending": {
+            "avg": 0.016600999999999998,
+            "min": 0,
+            "med": 0,
+            "max": 0.6429,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(95)": 54.98275999999999,
+            "avg": 28.61379299999999,
+            "min": 13.4917,
+            "med": 24.11155,
+            "max": 72.2377,
+            "p(90)": 44.553600000000024
+        },
+        "iterations": {
+            "rate": 0.8737477529119118,
+            "count": 20
+        },
+        "http_req_duration": {
+            "max": 72.2377,
+            "p(90)": 44.553600000000024,
+            "p(95)": 54.98275999999999,
+            "avg": 28.61379299999999,
+            "min": 13.4917,
+            "med": 24.11155
+        },
+        "vus": {
+            "min": 1,
+            "max": 1,
+            "value": 1
+        },
+        "data_sent": {
+            "rate": 367.84780397591487,
+            "count": 8420
+        }
+    },
+    "root_group": {
+        "groups": {},
+        "checks": {
+                "owners/find status is 200": {
+                    "passes": 20,
+                    "fails": 0,
+                    "name": "owners/find status is 200",
+                    "path": "::owners/find status is 200",
+                    "id": "7d5b9ecb4ac22b54c82da216e30ccf18"
+                },
+                "owners status is 200": {
+                    "name": "owners status is 200",
+                    "path": "::owners status is 200",
+                    "id": "fc6f0a177119cd6694302d395fe4121c",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "owners/1 status is 200": {
+                    "name": "owners/1 status is 200",
+                    "path": "::owners/1 status is 200",
+                    "id": "29f9ccc31e75711e959656b0a128f6d2",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "pet edit status is 200": {
+                    "name": "pet edit status is 200",
+                    "path": "::pet edit status is 200",
+                    "id": "c7bef44b5de4dfe82ec13c3a50efa444",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "new visit status is 200": {
+                    "name": "new visit status is 200",
+                    "path": "::new visit status is 200",
+                    "id": "e3e39358861f7718a29a24117972c4fa",
+                    "passes": 20,
+                    "fails": 0
+                }
+            },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+}
