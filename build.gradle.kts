@@ -40,3 +40,102 @@ tasks.register<JavaExec>("runJoularCoreAnalyzer") {
 dependencies {
     implementation("org.json:json:20240303")
 }
+
+// --- Dynamically register a measured-scenario task for every .js file under scenarios/
+//     and create directory-level aggregator tasks so the tasks are organized by folder structure.
+// Strategy:
+//  - Per-file tasks use short names (runMeasuredScenario_<basename>) and are grouped by a hierarchical group string:
+//      "Energy Measurement/Unit Test Scenarios/Component Tests"
+//  - Directory aggregator tasks have simple names (runScenarios_<sanitized_dir>) and are placed in the same hierarchical group.
+//  - Top-level runAllScenarios depends on all directory aggregator tasks.
+
+val scenariosDirFile = file("scenarios")
+val scenarioFiles = fileTree(scenariosDirFile).matching { include("**/*.js") }.files.sortedBy { it.path }
+
+// Keep a list of (relativePath -> taskProvider) pairs for later aggregation
+val scenarioPairs = mutableListOf<Pair<String, TaskProvider<RunMeasuredScenarioTask>>>()
+
+scenarioFiles.forEach { scFile ->
+    val relPath = scenariosDirFile.toPath().relativize(scFile.toPath()).toString().replace("\\", "/")
+    val baseName = scFile.nameWithoutExtension
+    // Short, readable task names: basename only (sanitized), lowercase.
+    val sanitizedBase = baseName.replace(Regex("[^A-Za-z0-9_-]"), "_").lowercase()
+    // avoid collisions when same basename exists in multiple folders by appending a small numeric suffix
+    var fileTaskName = "runMeasuredScenario_$sanitizedBase"
+    var collisionIndex = 1
+    while (tasks.names.contains(fileTaskName)) {
+        collisionIndex++
+        fileTaskName = "runMeasuredScenario_${sanitizedBase}_$collisionIndex"
+    }
+
+    // Build a hierarchical, snake_case group name from the file's parent directories so tooling shows nested folders.
+    val parentParts = relPath.split("/").dropLast(1) // parent directories (may be empty)
+    val groupSuffix = if (parentParts.isEmpty()) "" else parentParts.joinToString(".") {
+        it.replace(Regex("[^A-Za-z0-9]"), "_").lowercase()
+    }
+    val groupName = if (groupSuffix.isEmpty()) "Energy Measurement" else "Energy Measurement." + groupSuffix
+
+    val provider = tasks.register<RunMeasuredScenarioTask>(fileTaskName) {
+        dependsOn("buildJoularCore")
+        // Group places the task under e.g. "Energy Measurement/unit_test_scenarios/component_tests"
+        group = groupName
+        description = "Run scenario $relPath"
+        petclinicDir.set(layout.projectDirectory.dir("spring-petclinic"))
+        scenarioFile.set(layout.projectDirectory.file("scenarios/$relPath"))
+        appPort.set(8080)
+        joularCoreExecutablePath.set(joularCoreExecutablePathProvider)
+        resultsRootDir.set(layout.buildDirectory.dir("measurements"))
+    }
+    scenarioPairs.add(relPath to provider)
+}
+
+// Build a set of all directory prefixes (every intermediate folder up to the file)
+val allDirs = mutableSetOf<String>()
+scenarioPairs.forEach { (rel, _) ->
+    val parts = rel.split("/").dropLast(1) // remove the filename
+    var acc = ""
+    parts.forEach { part ->
+        acc = if (acc.isEmpty()) part else "$acc/$part"
+        allDirs.add(acc)
+    }
+}
+// Also include the root (empty) if there are scenarios directly under scenarios/
+if (scenarioPairs.any { it.first.indexOf('/') < 0 }) {
+    allDirs.add("") // root-level scenarios
+}
+
+// Create a directory-level aggregator task for each directory prefix.
+// Aggregator task names are short (based on leaf) and each aggregator is placed in a hierarchical group
+// so IDEs and Gradle tooling that render group paths as folders will show the desired nesting.
+// Example group: "Energy Measurement/unit_test_scenarios/component_tests"
+val dirTaskProviders = allDirs.sorted().map { dir ->
+    val leaf = dir.substringAfterLast('/').takeIf { it.isNotEmpty() } ?: "root"
+    val sanitizedLeaf = leaf.replace(Regex("[^A-Za-z0-9]"), "_").lowercase()
+    var taskName = "runScenarios_$sanitizedLeaf"
+    var idx = 1
+    while (tasks.names.contains(taskName)) {
+        idx++
+        taskName = "runScenarios_${sanitizedLeaf}_$idx"
+    }
+
+    val groupSuffix = if (dir.isEmpty()) "" else dir.split("/").joinToString(".") {
+        it.replace(Regex("[^A-Za-z0-9]"), "_").lowercase()
+    }
+    val groupName = if (groupSuffix.isEmpty()) "Energy Measurement" else "Energy Measurement." + groupSuffix
+
+    tasks.register(taskName) {
+        group = groupName
+        description = "Run all scenarios under '${if (dir.isEmpty()) "scenarios/" else "scenarios/$dir/"}'"
+        // Collect all scenario tasks whose relative path starts with this directory prefix
+        val prefix = if (dir.isEmpty()) "" else "$dir/"
+        val deps = scenarioPairs.filter { it.first.startsWith(prefix) }.map { it.second }
+        dependsOn(deps)
+    }
+}
+
+// Top-level convenience task to run all directory aggregator tasks
+tasks.register("runAllScenarios") {
+    group = "Energy Measurement"
+    description = "Run all scenarios recursively under the scenarios/ directory (organized by folder tasks)."
+    dependsOn(dirTaskProviders)
+}
