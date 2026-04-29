@@ -1,0 +1,15 @@
+{
+  "runId": "22-04-2026-14-05-11__owners-list-100",
+  "scenarioName": "owners-list-100.js",
+  "scenarioFile": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\scenarios\Unit Test Scenarios\Method Tests\owners-list-100.js",
+  "startedAt": 1776859511263,
+  "prewarmStartedAt": 1776859522290,
+  "prewarmFinishedAt": 1776859542858,
+  "finishedAt": 1776859647454,
+  "appPort": 8080,
+  "appPid": 24324,
+  "joularCoreCsv": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\build\measurements\22-04-2026-14-05-11__owners-list-100\joularcore.csv",
+  "k6SummaryJson": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\build\measurements\22-04-2026-14-05-11__owners-list-100\k6-summary.json",
+  "k6StdoutLog": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\build\measurements\22-04-2026-14-05-11__owners-list-100\k6-stdout.log",
+  "error": null
+}

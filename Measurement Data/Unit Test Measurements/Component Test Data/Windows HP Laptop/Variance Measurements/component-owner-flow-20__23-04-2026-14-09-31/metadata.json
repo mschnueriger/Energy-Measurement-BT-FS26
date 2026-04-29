@@ -1,0 +1,15 @@
+{
+  "runId": "component-owner-flow-20__23-04-2026-14-09-31",
+  "scenarioName": "component-owner-flow-20.js",
+  "scenarioFile": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\scenarios\Unit Test Scenarios\Component Tests\component-owner-flow-20.js",
+  "startedAt": 1776946171129,
+  "prewarmStartedAt": 1776946181802,
+  "prewarmFinishedAt": 1776946202374,
+  "finishedAt": 1776946224905,
+  "appPort": 8080,
+  "appPid": 23712,
+  "joularCoreCsv": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\build\measurements\component-owner-flow-20__23-04-2026-14-09-31\joularcore.csv",
+  "k6SummaryJson": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\build\measurements\component-owner-flow-20__23-04-2026-14-09-31\k6-summary.json",
+  "k6StdoutLog": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\build\measurements\component-owner-flow-20__23-04-2026-14-09-31\k6-stdout.log",
+  "error": null
+}

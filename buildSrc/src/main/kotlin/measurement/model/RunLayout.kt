@@ -19,12 +19,12 @@ data class RunLayout(
     companion object {
         /**
          * Create a RunLayout under [resultsRootDir] for [scenarioName].
-         * Uses a deterministic scheme: "<timestamp>__<scenario-name>".
+         * Uses a deterministic scheme: "<scenario-name>__<timestamp>".
          */
         fun create(resultsRootDir: File, scenarioName: String): RunLayout {
             val timestamp = FileUtils.timestampNow()
             val safeScenario = scenarioName.replace(Regex("[^A-Za-z0-9._-]"), "_")
-            val runId = "${timestamp}__${safeScenario}"
+            val runId = "${safeScenario}__${timestamp}"
             val runDir = File(resultsRootDir, runId)
             FileUtils.ensureDir(runDir.absolutePath)
 

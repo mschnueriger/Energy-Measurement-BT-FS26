@@ -1,0 +1,15 @@
+{
+  "runId": "22-04-2026-14-22-30__sequence-2-owners-find-to-list-20",
+  "scenarioName": "sequence-2-owners-find-to-list-20.js",
+  "scenarioFile": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\scenarios\Unit Test Scenarios\Component Tests\sequence-2-owners-find-to-list-20.js",
+  "startedAt": 1776860550919,
+  "prewarmStartedAt": 1776860559811,
+  "prewarmFinishedAt": 1776860580608,
+  "finishedAt": 1776860602261,
+  "appPort": 8080,
+  "appPid": 11244,
+  "joularCoreCsv": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\build\measurements\22-04-2026-14-22-30__sequence-2-owners-find-to-list-20\joularcore.csv",
+  "k6SummaryJson": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\build\measurements\22-04-2026-14-22-30__sequence-2-owners-find-to-list-20\k6-summary.json",
+  "k6StdoutLog": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\build\measurements\22-04-2026-14-22-30__sequence-2-owners-find-to-list-20\k6-stdout.log",
+  "error": null
+}

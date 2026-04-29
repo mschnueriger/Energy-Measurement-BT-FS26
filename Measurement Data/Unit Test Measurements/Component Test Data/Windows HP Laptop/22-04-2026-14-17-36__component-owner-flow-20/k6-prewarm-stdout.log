@@ -1,0 +1,111 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\scenarios\Unit Test Scenarios\Component Tests\component-owner-flow-20.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 50s max duration (incl. graceful stop):
+              * default: 1 looping VUs for 20s (gracefulStop: 30s)
+
+
+running (01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [   5% ] 1 VUs  01.0s/20s
+
+running (02.0s), 1/1 VUs, 1 complete and 0 interrupted iterations
+default   [  10% ] 1 VUs  02.0s/20s
+
+running (03.0s), 1/1 VUs, 2 complete and 0 interrupted iterations
+default   [  15% ] 1 VUs  03.0s/20s
+
+running (04.0s), 1/1 VUs, 3 complete and 0 interrupted iterations
+default   [  20% ] 1 VUs  04.0s/20s
+
+running (05.0s), 1/1 VUs, 4 complete and 0 interrupted iterations
+default   [  25% ] 1 VUs  05.0s/20s
+
+running (06.0s), 1/1 VUs, 5 complete and 0 interrupted iterations
+default   [  30% ] 1 VUs  06.0s/20s
+
+running (07.0s), 1/1 VUs, 6 complete and 0 interrupted iterations
+default   [  35% ] 1 VUs  07.0s/20s
+
+running (08.0s), 1/1 VUs, 6 complete and 0 interrupted iterations
+default   [  40% ] 1 VUs  08.0s/20s
+
+running (09.0s), 1/1 VUs, 7 complete and 0 interrupted iterations
+default   [  45% ] 1 VUs  09.0s/20s
+
+running (10.0s), 1/1 VUs, 8 complete and 0 interrupted iterations
+default   [  50% ] 1 VUs  10.0s/20s
+
+running (11.0s), 1/1 VUs, 9 complete and 0 interrupted iterations
+default   [  55% ] 1 VUs  11.0s/20s
+
+running (12.0s), 1/1 VUs, 10 complete and 0 interrupted iterations
+default   [  60% ] 1 VUs  12.0s/20s
+
+running (13.0s), 1/1 VUs, 11 complete and 0 interrupted iterations
+default   [  65% ] 1 VUs  13.0s/20s
+
+running (14.0s), 1/1 VUs, 12 complete and 0 interrupted iterations
+default   [  70% ] 1 VUs  14.0s/20s
+
+running (15.0s), 1/1 VUs, 12 complete and 0 interrupted iterations
+default   [  75% ] 1 VUs  15.0s/20s
+
+running (16.0s), 1/1 VUs, 13 complete and 0 interrupted iterations
+default   [  80% ] 1 VUs  16.0s/20s
+
+running (17.0s), 1/1 VUs, 14 complete and 0 interrupted iterations
+default   [  85% ] 1 VUs  17.0s/20s
+
+running (18.0s), 1/1 VUs, 15 complete and 0 interrupted iterations
+default   [  90% ] 1 VUs  18.0s/20s
+
+running (19.0s), 1/1 VUs, 16 complete and 0 interrupted iterations
+default   [  95% ] 1 VUs  19.0s/20s
+
+running (20.0s), 1/1 VUs, 17 complete and 0 interrupted iterations
+default   [ 100% ] 1 VUs  20s
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 90      4.371468/s
+    checks_succeeded...: 100.00% 90 out of 90
+    checks_failed......: 0.00%   0 out of 90
+
+    ✓ owners/find status is 200
+    ✓ owners status is 200
+    ✓ owners/1 status is 200
+    ✓ pet edit status is 200
+    ✓ new visit status is 200
+
+    HTTP
+    http_req_duration..............: avg=28.4ms min=13.51ms med=21.64ms max=236.86ms p(90)=38.93ms p(95)=40.74ms
+      { expected_response:true }...: avg=28.4ms min=13.51ms med=21.64ms max=236.86ms p(90)=38.93ms p(95)=40.74ms
+    http_req_failed................: 0.00%  0 out of 90
+    http_reqs......................: 90     4.371468/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.14s  min=1.09s   med=1.11s   max=1.39s    p(90)=1.2s    p(95)=1.39s  
+    iterations.....................: 18     0.874294/s
+    vus............................: 1      min=1       max=1
+    vus_max........................: 1      min=1       max=1
+
+    NETWORK
+    data_received..................: 401 kB 20 kB/s
+    data_sent......................: 7.6 kB 368 B/s
+
+
+
+time="2026-04-22T14:18:07+02:00" level=error msg="failed to handle the end-of-test summary" error="Could not save some summary information:\n\t- could not open '/dev/null': open /dev/null: The system cannot find the path specified."
+
+running (20.6s), 0/1 VUs, 18 complete and 0 interrupted iterations
+default ✓ [ 100% ] 1 VUs  20s

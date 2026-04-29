@@ -1,0 +1,15 @@
+{
+  "runId": "22-04-2026-14-28-42__sequence-4-owner-component-50",
+  "scenarioName": "sequence-4-owner-component-50.js",
+  "scenarioFile": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\scenarios\Unit Test Scenarios\Component Tests\sequence-4-owner-component-50.js",
+  "startedAt": 1776860922718,
+  "prewarmStartedAt": 1776860932735,
+  "prewarmFinishedAt": 1776860954029,
+  "finishedAt": 1776861008405,
+  "appPort": 8080,
+  "appPid": 19616,
+  "joularCoreCsv": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\build\measurements\22-04-2026-14-28-42__sequence-4-owner-component-50\joularcore.csv",
+  "k6SummaryJson": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\build\measurements\22-04-2026-14-28-42__sequence-4-owner-component-50\k6-summary.json",
+  "k6StdoutLog": "C:\Users\dedic\IdeaProjects\Energy-Measurement-BT-FS26\build\measurements\22-04-2026-14-28-42__sequence-4-owner-component-50\k6-stdout.log",
+  "error": null
+}
