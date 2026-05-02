@@ -1,5 +1,6 @@
 import tasks.BuildJoularCoreTask
 import tasks.RunMeasuredScenarioTask
+import tasks.RunJoularCoreAnalyzerTask
 
 plugins {
     java
@@ -32,12 +33,9 @@ tasks.register<RunMeasuredScenarioTask>("runMeasuredScenario") {
     project.findProperty("prewarmIterations")?.toString()?.toIntOrNull()?.let { prewarmIterations.set(it) }
 }
 
-tasks.register<JavaExec>("runJoularCoreAnalyzer") {
-    group = "Energy Measurement"
-    description = "Runs the JoularCoreAnalyzer over measurement CSV files."
-    classpath = sourceSets["main"].runtimeClasspath
-    mainClass.set("analysis.JoularCoreAnalyzer")
-    workingDir = projectDir
+tasks.register<RunJoularCoreAnalyzerTask>("runJoularCoreAnalyzer") {
+    // Instantiates the buildSrc-provided Gradle task class which calls the analyzer's main method.
+    // Additional configuration can be added here if the analyzer accepts arguments or needs environment setup.
 }
 
 dependencies {
