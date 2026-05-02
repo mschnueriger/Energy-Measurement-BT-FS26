@@ -17,11 +17,16 @@ open class RunJoularCoreAnalyzerTask : DefaultTask() {
         try {
             val clazz = Class.forName("analysis.JoularCoreAnalyzer")
             val main = clazz.getMethod("main", Array<String>::class.java)
-            main.invoke(null, arrayOf<String>())
+            // Allow passing a custom root path via Gradle property -PanalyzerRoot=/path/to/dir
+            val supplied = project.findProperty("analyzerRoot")?.toString()
+            if (supplied != null) {
+                main.invoke(null, arrayOf(supplied))
+            } else {
+                main.invoke(null, arrayOf<String>())
+            }
         } catch (e: Exception) {
             logger.error("Failed to run JoularCoreAnalyzer from buildSrc: ${'$'}e")
             throw e
         }
     }
 }
-

@@ -13,8 +13,8 @@ public class JoularCoreAnalyzer {
     private static final String CSV_HEADER = "Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (s), Avg Request Waiting Time (ms), Avg Request Duration, Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)";
 
     public static void main(String[] args) throws Exception {
-//        String rootPath = args.length > 0 ? args[0] : "Measurement Data";
-        String rootPath = "build/measurements/owners-list-20_n3_i20__02-05-2026-19-36-28";
+        // Keep a sensible default but allow an override passed as the first argument.
+        String rootPath = args.length > 0 ? args[0] : "build/measurements/owners-list-20_n3_i20__02-05-2026-19-36-28";
         Path rootDir = Paths.get(rootPath);
 
         if (!Files.isDirectory(rootDir)) {
