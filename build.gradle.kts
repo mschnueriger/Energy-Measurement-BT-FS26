@@ -20,18 +20,19 @@ tasks.register<BuildJoularCoreTask>("buildJoularCore") {
     // config only
 }
 
-tasks.register<RunMeasuredScenarioTask>("runMeasuredScenario") {
-    dependsOn("buildJoularCore")
-    group = "Energy Measurement"
-    petclinicDir.set(layout.projectDirectory.dir("spring-petclinic"))
-    scenarioFile.set(layout.projectDirectory.file(providers.gradleProperty("scenario").get()))
-    appPort.set(8080)
-    joularCoreExecutablePath.set(joularCoreExecutablePathProvider)
-    resultsRootDir.set(layout.buildDirectory.dir("measurements"))
-    // Optional CLI properties (pass via -Piterations=100 -PprewarmIterations=5)
-    project.findProperty("iterations")?.toString()?.toIntOrNull()?.let { iterations.set(it) }
-    project.findProperty("prewarmIterations")?.toString()?.toIntOrNull()?.let { prewarmIterations.set(it) }
-}
+    tasks.register<RunMeasuredScenarioTask>("runMeasuredScenario") {
+        dependsOn("buildJoularCore")
+        group = "Energy Measurement"
+        petclinicDir.set(layout.projectDirectory.dir("spring-petclinic"))
+        scenarioFile.set(layout.projectDirectory.file(providers.gradleProperty("scenario").get()))
+        appPort.set(8080)
+        joularCoreExecutablePath.set(joularCoreExecutablePathProvider)
+        resultsRootDir.set(layout.buildDirectory.dir("measurements"))
+        // Optional CLI properties (pass via -Piterations=100 -PprewarmIterations=5)
+        project.findProperty("iterations")?.toString()?.toIntOrNull()?.let { iterations.set(it) }
+        project.findProperty("prewarmIterations")?.toString()?.toIntOrNull()?.let { prewarmIterations.set(it) }
+        project.findProperty("testRepetitions")?.toString()?.toIntOrNull()?.let { testRepetitions.set(it) }
+    }
 
 tasks.register<RunJoularCoreAnalyzerTask>("runJoularCoreAnalyzer") {
     // Instantiates the buildSrc-provided Gradle task class which calls the analyzer's main method.
@@ -86,6 +87,7 @@ scenarioFiles.forEach { scFile ->
         appPort.set(8080)
         joularCoreExecutablePath.set(joularCoreExecutablePathProvider)
         resultsRootDir.set(layout.buildDirectory.dir("measurements"))
+        project.findProperty("testRepetitions")?.toString()?.toIntOrNull()?.let { testRepetitions.set(it) }
     }
     scenarioPairs.add(relPath to provider)
 }

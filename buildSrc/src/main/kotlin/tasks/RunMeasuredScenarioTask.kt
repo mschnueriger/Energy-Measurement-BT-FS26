@@ -11,7 +11,6 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 import measurement.model.MeasurementConfig
 import measurement.orchestration.MeasurementRunner
-import java.io.File
 
 /**
  * Task exposed to root build script as tasks.register<RunMeasuredScenarioTask>("runMeasuredScenario")
@@ -48,6 +47,9 @@ open class RunMeasuredScenarioTask : DefaultTask() {
     @get:Input
     val prewarmIterations: Property<Int> = project.objects.property(Int::class.java).convention(0)
 
+    @get:Input
+    val testRepetitions: Property<Int> = project.objects.property(Int::class.java).convention(1)
+
     @TaskAction
     fun runMeasuredScenario() {
         val config = MeasurementConfig(
@@ -57,7 +59,8 @@ open class RunMeasuredScenarioTask : DefaultTask() {
             joularCoreExecutablePath = joularCoreExecutablePath.get(),
             resultsRootDir = resultsRootDir.asFile.get(),
             iterations = iterations.get().let { if (it > 0) it else null },
-            prewarmIterations = prewarmIterations.get().let { if (it > 0) it else null }
+            prewarmIterations = prewarmIterations.get().let { if (it > 0) it else null },
+            testRepetitions = testRepetitions.get().let { if (it > 0) it else 1 }
         )
 
         // Delegate orchestration to the non-Gradle class

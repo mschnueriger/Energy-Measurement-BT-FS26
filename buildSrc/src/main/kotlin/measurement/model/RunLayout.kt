@@ -18,14 +18,31 @@ data class RunLayout(
 ) {
     companion object {
         /**
-         * Create a RunLayout under [resultsRootDir] for [scenarioName].
-         * Uses a deterministic scheme: "<scenario-name>__<timestamp>".
+         * Create a scenario-level directory under [resultsRootDir].
+         * The directory name encodes scenario name, repetition count and iteration setting plus a timestamp:
+         *   <safeScenario>_n<repetitions>_i<iterationsLabel>__<timestamp>
+         * [iterationsLabel] is the configured iteration count or 0 when duration-based.
          */
-        fun create(resultsRootDir: File, scenarioName: String): RunLayout {
+        fun createScenarioDir(resultsRootDir: File, scenarioName: String, repetitions: Int, iterations: Int?): File {
             val timestamp = FileUtils.timestampNow()
             val safeScenario = scenarioName.replace(Regex("[^A-Za-z0-9._-]"), "_")
-            val runId = "${safeScenario}__${timestamp}"
-            val runDir = File(resultsRootDir, runId)
+            val iterationsLabel = iterations ?: 0
+            val scenarioDirName = "${safeScenario}_n${repetitions}_i${iterationsLabel}__${timestamp}"
+            val scenarioDir = File(resultsRootDir, scenarioDirName)
+            FileUtils.ensureDir(scenarioDir.absolutePath)
+            return scenarioDir
+        }
+
+        /**
+         * Create a RunLayout (per-repetition) inside an existing scenario directory.
+         * Uses the scheme: "<safeScenario>__<timestamp>" for the run subdirectory.
+         */
+        fun createRunLayoutUnder(scenarioDir: File, scenarioName: String, repetitions: Int, iterations: Int?): RunLayout {
+            val timestamp = FileUtils.timestampNow()
+            val safeScenario = scenarioName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            val iterationsLabel = iterations ?: 0
+            val runId = "${safeScenario}_n${repetitions}_i${iterationsLabel}__${timestamp}"
+            val runDir = File(scenarioDir, runId)
             FileUtils.ensureDir(runDir.absolutePath)
 
             val petclinicLog = File(runDir, "petclinic.log")
