@@ -142,3 +142,14 @@ tasks.register("runAllScenarios") {
     description = "Run all scenarios recursively under the scenarios/ directory (organized by folder tasks)."
     dependsOn(dirTaskProviders)
 }
+
+// Convenience supertask: run a measured scenario (or one of the generated per-file tasks)
+// and then automatically run the JoularCore analyzer on the newly produced scenario-batch directory.
+tasks.register("runAndAnalyzeScenario") {
+    group = "Energy Measurement"
+    description = "Run a measured scenario and then analyze the produced results (auto-detect newest scenario directory)."
+    // The analyzer task (`runJoularCoreAnalyzer`) will auto-detect the newest scenario directory under build/measurements
+    // if no -PanalyzerRoot is provided. finalizedBy ensures analysis runs after the measurement.
+    dependsOn("runMeasuredScenario")
+    finalizedBy("runJoularCoreAnalyzer")
+}

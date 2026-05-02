@@ -18,7 +18,7 @@ import java.lang.System.currentTimeMillis
  */
 class MeasurementRunner(private val config: MeasurementConfig) {
 
-    fun run() {
+    fun run(): java.io.File? {
         val repetitions = if (config.testRepetitions > 0) config.testRepetitions else 1
 
         // Prepare a scenario-level directory (including repetitions/iterations in the name) and an application log
@@ -59,7 +59,7 @@ class MeasurementRunner(private val config: MeasurementConfig) {
                     append("}\n")
                 }
                 FileUtils.writeJson(layout.metadataJson.absolutePath, metadata)
-                return
+                return scenarioDir
             }
 
             if (appPid == null) {
@@ -80,7 +80,7 @@ class MeasurementRunner(private val config: MeasurementConfig) {
                     append("}\n")
                 }
                 FileUtils.writeJson(layout.metadataJson.absolutePath, metadata)
-                return
+                return scenarioDir
             }
 
             appRunner.setDiscoveredPid(appPid)
@@ -195,5 +195,7 @@ class MeasurementRunner(private val config: MeasurementConfig) {
             } catch (_: Exception) {
             }
         }
+        // Return the scenario-level directory created for this run so callers can use it
+        return scenarioDir
     }
 }
