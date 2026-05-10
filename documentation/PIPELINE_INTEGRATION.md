@@ -164,8 +164,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: tools/dashboard/dist
-      - uses: actions/deploy-pages@v4
+       - uses: actions/deploy-pages@v4
 ```
+
+## Repository implementation status
+
+- The production workflow lives at [`.github/workflows/energy-measurements.yml`](.github/workflows/energy-measurements.yml:1) and follows the four-stage topology (build tools → scenario matrix → summarize → publish).
+- Scenario enumeration is automated by [`scripts/materialize-scenario-matrix.mjs`](scripts/materialize-scenario-matrix.mjs:1), which keeps the job matrix aligned with [`scenarios/`](scenarios:1).
+- Measurement normalization is handled by [`scripts/collect-measurements.mjs`](scripts/collect-measurements.mjs:1), producing `build/dashboard/data/*.json` artifacts consumed in CI and locally.
+- The static dashboard bundle under [`tools/dashboard`](tools/dashboard/package.json:1) exposes a lightweight build (`npm run build --prefix tools/dashboard`) that copies `build/dashboard/data` into a deployable Pages artifact.
+- Manual rehearsals are supported through the workflow’s `workflow_dispatch` trigger; operators can specify an optional `scenario_glob` input (same glob syntax as `git ls-files`) to limit runs when testing feature branches without opening PRs.
 
 ## Operational considerations
 
