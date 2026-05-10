@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit
  *   ...
  *   p.stop()
  */
-class EnergyProfiler {
+class EnergyProfiler : IEnergyProfiler {
 
     private var process: Process? = null
     private var outputFile: File? = null
@@ -25,7 +25,7 @@ class EnergyProfiler {
      *
      * If starting fails, the method logs and returns without throwing to keep orchestrator tolerant.
      */
-    fun start(joularExecutable: String, pid: Long, csvFile: File) {
+    override fun start(joularExecutable: String, pid: Long, csvFile: File) {
         stop() // ensure no previous instance
 
         val parent = FileUtils.ensureDir(csvFile.parent ?: "/tmp")
@@ -90,7 +90,7 @@ class EnergyProfiler {
     /**
      * Stop the running joularcore process if any. Attempts graceful stop then forcible kill.
      */
-    fun stop() {
+    override fun stop() {
         try {
             process?.destroy()
             if (process != null && process!!.isAlive) {

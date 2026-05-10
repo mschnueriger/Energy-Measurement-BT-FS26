@@ -12,7 +12,7 @@ import java.io.File
  *
  * Environment variable BASE_URL is provided as http://localhost:<targetPort>
  */
-class LoadGenerator {
+class LoadGenerator : ILoadGenerator {
 
     /**
      * Run the given k6 scenario file.
@@ -27,12 +27,16 @@ class LoadGenerator {
      *
      * @param durationSeconds duration of the prewarm run in seconds
      */
-    fun prewarmScenario(scenarioFile: File, targetPort: Int, stdoutLog: File, durationSeconds: Int = 20) {
+    override fun prewarmScenario(scenarioFile: File, targetPort: Int, stdoutLog: File, durationSeconds: Int, iterations: Int?) {
         FileUtils.ensureDir((stdoutLog.parentFile ?: File("/tmp")).absolutePath)
         val logFile = stdoutLog
         FileUtils.ensureDir(logFile.parent ?: "/tmp")
 
-        val cmd = listOf("k6", "run", "-d", "${durationSeconds}s", "--summary-export", "/dev/null", scenarioFile.absolutePath)
+        val cmd = if (iterations != null && iterations > 0) {
+            listOf("k6", "run", "--iterations", iterations.toString(), "--summary-export", "/dev/null", scenarioFile.absolutePath)
+        } else {
+            listOf("k6", "run", "-d", "${durationSeconds}s", "--summary-export", "/dev/null", scenarioFile.absolutePath)
+        }
 
         val pb = ProcessBuilder(cmd)
             .redirectOutput(ProcessBuilder.Redirect.appendTo(logFile))
@@ -54,14 +58,18 @@ class LoadGenerator {
     /**
      * Run the full measurement scenario, writing summary and stdout artifacts.
      */
-    fun runScenario(scenarioFile: File, targetPort: Int, summaryFile: File, stdoutLog: File) {
+    override fun runScenario(scenarioFile: File, targetPort: Int, summaryFile: File, stdoutLog: File, iterations: Int?) {
         FileUtils.ensureDir(summaryFile.parent ?: "/tmp")
         FileUtils.ensureDir((stdoutLog.parentFile ?: File("/tmp")).absolutePath)
 
         val logFile = stdoutLog
         FileUtils.ensureDir(logFile.parent ?: "/tmp")
 
-        val cmd = listOf("k6", "run", "--summary-export", summaryFile.absolutePath, scenarioFile.absolutePath)
+        val cmd = if (iterations != null && iterations > 0) {
+            listOf("k6", "run", "--iterations", iterations.toString(), "--summary-export", summaryFile.absolutePath, scenarioFile.absolutePath)
+        } else {
+            listOf("k6", "run", "--summary-export", summaryFile.absolutePath, scenarioFile.absolutePath)
+        }
 
         val pb = ProcessBuilder(cmd)
             .redirectOutput(ProcessBuilder.Redirect.appendTo(logFile))

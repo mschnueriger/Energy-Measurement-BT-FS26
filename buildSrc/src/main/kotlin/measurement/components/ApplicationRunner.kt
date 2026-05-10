@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit
  *
  * PID discovery helpers are provided as companion functions.
  */
-class ApplicationRunner(private val petclinicDir: File, private val logFile: File) {
+class ApplicationRunner(private val petclinicDir: File, private val logFile: File) : IApplicationRunner {
 
     private var process: Process? = null
     private var discoveredPid: Long? = null
@@ -31,7 +31,7 @@ class ApplicationRunner(private val petclinicDir: File, private val logFile: Fil
      *
      * @param port the port to pass to Spring Boot via --args=--server.port=<port>
      */
-    fun start(port: Int) {
+    override fun start(port: Int) {
         FileUtils.ensureDir((logFile.parentFile ?: File("/tmp")).absolutePath)
         val wrapper = when {
             isWindows() && File(petclinicDir, "gradlew.bat").exists() -> "gradlew.bat"
@@ -65,7 +65,7 @@ class ApplicationRunner(private val petclinicDir: File, private val logFile: Fil
      *
      * This combines waiting for a process listening on the port and returns the PID to callers.
      */
-    fun waitUntilReady(port: Int, preExisting: Set<Long>, timeoutMillis: Long = 60_000, pollIntervalMillis: Long = 500): Long? {
+    override fun waitUntilReady(port: Int, preExisting: Set<Long>, timeoutMillis: Long, pollIntervalMillis: Long): Long? {
         val start = System.currentTimeMillis()
         while (System.currentTimeMillis() - start < timeoutMillis) {
             val now = findPidsListeningOnPort(port)
@@ -92,7 +92,7 @@ class ApplicationRunner(private val petclinicDir: File, private val logFile: Fil
     /**
      * Stop the application. Attempts to kill the discovered PID (if any), otherwise destroys the process.
      */
-    fun stop() {
+    override fun stop() {
         // prefer killing the discovered PID (if set)
         try {
             discoveredPid?.let { pid ->
@@ -115,7 +115,7 @@ class ApplicationRunner(private val petclinicDir: File, private val logFile: Fil
     /**
      * Record the PID that was discovered for the application instance (used by orchestrator).
      */
-    fun setDiscoveredPid(pid: Long) {
+    override fun setDiscoveredPid(pid: Long) {
         discoveredPid = pid
     }
 

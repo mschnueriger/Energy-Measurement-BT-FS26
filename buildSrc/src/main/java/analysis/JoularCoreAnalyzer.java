@@ -13,8 +13,8 @@ public class JoularCoreAnalyzer {
     private static final String CSV_HEADER = "Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (s), Avg Request Waiting Time (ms), Avg Request Duration, Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)";
 
     public static void main(String[] args) throws Exception {
-//        String rootPath = args.length > 0 ? args[0] : "Measurement Data";
-        String rootPath = "Measurement Data/Unit Test Measurements/Component Test Data/Windows HP Laptop/Variance Measurements";
+        // Keep a sensible default but allow an override passed as the first argument.
+        String rootPath = args.length > 0 ? args[0] : "build/measurements/owners-list-20_n3_i20__02-05-2026-19-36-28";
         Path rootDir = Paths.get(rootPath);
 
         if (!Files.isDirectory(rootDir)) {
@@ -22,25 +22,33 @@ public class JoularCoreAnalyzer {
             System.exit(1);
         }
 
-        // Collect all joularcore.csv and k6-summary.json files grouped by their parent run folder
-        List<Path> csvFiles = Files.walk(rootDir)
-                .filter(p -> p.getFileName().toString().equals("joularcore.csv"))
-                .toList();
-        List<Path> loadTestingOutputFiles = Files.walk(rootDir)
-                .filter(p -> p.getFileName().toString().equals("k6-summary.json"))
-                .toList();
+        // Collect all joularcore.csv and k6-summary.json files and group them by their parent run folder
+        Map<Path, Path> csvByParent = new HashMap<>();
+        Map<Path, Path> k6ByParent = new HashMap<>();
 
-        if (csvFiles.isEmpty() && loadTestingOutputFiles.isEmpty()) {
+        Files.walk(rootDir).forEach(p -> {
+            String name = p.getFileName().toString();
+            if (name.equals("joularcore.csv")) {
+                csvByParent.put(p.getParent(), p);
+            } else if (name.equals("k6-summary.json")) {
+                k6ByParent.put(p.getParent(), p);
+            }
+        });
+
+        if (csvByParent.isEmpty() && k6ByParent.isEmpty()) {
             System.out.println("No joularcore.csv or k6-summary.json files found under: " + rootDir.toAbsolutePath());
             System.exit(0);
         }
 
-        System.out.println("Found " + csvFiles.size() + " joularcore.csv file(s). Analyzing...");
+        System.out.println("Found " + csvByParent.size() + " joularcore.csv file(s). Analyzing...");
 
         List<RunMetrics> allMetrics = new ArrayList<>();
 
-        for (int i = 0; i < csvFiles.size(); i++) {
-            RunMetrics metrics = analyzeFiles(csvFiles.get(i), loadTestingOutputFiles.get(i));
+        for (Map.Entry<Path, Path> entry : csvByParent.entrySet()) {
+            Path parent = entry.getKey();
+            Path csv = entry.getValue();
+            Path k6 = k6ByParent.get(parent); // may be null
+            RunMetrics metrics = analyzeFiles(csv, k6);
             if (metrics != null) {
                 allMetrics.add(metrics);
             }
@@ -77,10 +85,21 @@ public class JoularCoreAnalyzer {
         List<Long> timestamps = new ArrayList<>();
 
         int iterations = 0;
-        Pattern pattern = Pattern.compile(".*-(\\d+)__.*");
-        Matcher matcher = pattern.matcher(csvFile.getParent().toString());
-        if (matcher.matches()) {
-            iterations = Integer.parseInt(matcher.group(1));
+        String parent = csvFile.getParent().toString();
+        // Prefer the new naming token: _i<digits>
+        Pattern pNew = Pattern.compile(".*_i(\\d+).*__.*");
+        Matcher mNew = pNew.matcher(parent);
+        if (mNew.find()) {
+            iterations = Integer.parseInt(mNew.group(1));
+        } else {
+            // Fallback to legacy pattern: -<digits>__
+            Pattern pLegacy = Pattern.compile(".*-(\\d+)__.*");
+            Matcher mLegacy = pLegacy.matcher(parent);
+            if (mLegacy.find()) {
+                iterations = Integer.parseInt(mLegacy.group(1));
+            } else {
+                iterations = 0; // duration-based or unknown
+            }
         }
 
         try (BufferedReader reader = Files.newBufferedReader(csvFile)) {

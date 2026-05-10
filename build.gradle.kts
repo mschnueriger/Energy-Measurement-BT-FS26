@@ -1,5 +1,6 @@
 import tasks.BuildJoularCoreTask
 import tasks.RunMeasuredScenarioTask
+import tasks.RunJoularCoreAnalyzerTask
 
 plugins {
     java
@@ -19,26 +20,32 @@ tasks.register<BuildJoularCoreTask>("buildJoularCore") {
     // config only
 }
 
-tasks.register<RunMeasuredScenarioTask>("runMeasuredScenario") {
-    dependsOn("buildJoularCore")
-    group = "Energy Measurement"
-    petclinicDir.set(layout.projectDirectory.dir("spring-petclinic"))
-    scenarioFile.set(layout.projectDirectory.file(providers.gradleProperty("scenario").get()))
-    appPort.set(8080)
-    joularCoreExecutablePath.set(joularCoreExecutablePathProvider)
-    resultsRootDir.set(layout.buildDirectory.dir("measurements"))
-}
+    tasks.register<RunMeasuredScenarioTask>("runMeasuredScenario") {
+        dependsOn("buildJoularCore")
+        group = "Energy Measurement"
+        petclinicDir.set(layout.projectDirectory.dir("spring-petclinic"))
+        scenarioFile.set(layout.projectDirectory.file(providers.gradleProperty("scenario").get()))
+        appPort.set(8080)
+        joularCoreExecutablePath.set(joularCoreExecutablePathProvider)
+        resultsRootDir.set(layout.buildDirectory.dir("measurements"))
+        // Optional CLI properties (pass via -Piterations=100 -PprewarmIterations=5)
+        project.findProperty("iterations")?.toString()?.toIntOrNull()?.let { iterations.set(it) }
+        project.findProperty("prewarmIterations")?.toString()?.toIntOrNull()?.let { prewarmIterations.set(it) }
+        project.findProperty("testRepetitions")?.toString()?.toIntOrNull()?.let { testRepetitions.set(it) }
+    }
 
-tasks.register<JavaExec>("runJoularCoreAnalyzer") {
-    group = "Energy Measurement"
-    description = "Runs the JoularCoreAnalyzer over measurement CSV files."
-    classpath = sourceSets["main"].runtimeClasspath
-    mainClass.set("analysis.JoularCoreAnalyzer")
-    workingDir = projectDir
+tasks.register<RunJoularCoreAnalyzerTask>("runJoularCoreAnalyzer") {
+    // Instantiates the buildSrc-provided Gradle task class which calls the analyzer's main method.
+    // Additional configuration can be added here if the analyzer accepts arguments or needs environment setup.
 }
 
 dependencies {
     implementation("org.json:json:20240303")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.9.3")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 // --- Dynamically register a measured-scenario task for every .js file under scenarios/
@@ -85,6 +92,7 @@ scenarioFiles.forEach { scFile ->
         appPort.set(8080)
         joularCoreExecutablePath.set(joularCoreExecutablePathProvider)
         resultsRootDir.set(layout.buildDirectory.dir("measurements"))
+        project.findProperty("testRepetitions")?.toString()?.toIntOrNull()?.let { testRepetitions.set(it) }
     }
     scenarioPairs.add(relPath to provider)
 }
@@ -138,4 +146,15 @@ tasks.register("runAllScenarios") {
     group = "Energy Measurement"
     description = "Run all scenarios recursively under the scenarios/ directory (organized by folder tasks)."
     dependsOn(dirTaskProviders)
+}
+
+// Convenience supertask: run a measured scenario (or one of the generated per-file tasks)
+// and then automatically run the JoularCore analyzer on the newly produced scenario-batch directory.
+tasks.register("runAndAnalyzeScenario") {
+    group = "Energy Measurement"
+    description = "Run a measured scenario and then analyze the produced results (auto-detect newest scenario directory)."
+    // The analyzer task (`runJoularCoreAnalyzer`) will auto-detect the newest scenario directory under build/measurements
+    // if no -PanalyzerRoot is provided. finalizedBy ensures analysis runs after the measurement.
+    dependsOn("runMeasuredScenario")
+    finalizedBy("runJoularCoreAnalyzer")
 }
