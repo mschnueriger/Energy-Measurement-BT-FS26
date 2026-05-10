@@ -78,7 +78,16 @@ jobs:
             echo "Failed to locate joularcore binary" >&2
             exit 1
           fi
-          echo "path=$JPATH" >> "$GITHUB_OUTPUT"
+          DEST="$PWD/build/tools/joularcore-dist"
+          mkdir -p "$DEST"
+          cp "$JPATH" "$DEST/joularcore"
+          chmod +x "$DEST/joularcore"
+          echo "path=build/tools/joularcore-dist/joularcore" >> "$GITHUB_OUTPUT"
+      - name: Upload JoularCore binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: joularcore
+          path: build/tools/joularcore-dist
 
   run-scenarios:
     runs-on: ubuntu-latest
@@ -102,6 +111,11 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle.properties') }}
+      - name: Download JoularCore binary
+        uses: actions/download-artifact@v4
+        with:
+          name: joularcore
+          path: build/tools
       - name: Setup k6
         uses: grafana/setup-k6-action@v1
         with:

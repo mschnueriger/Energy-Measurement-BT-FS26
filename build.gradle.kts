@@ -13,7 +13,12 @@ repositories {
 }
 
 // Avoid name collision inside the task registration lambda by using a different local name
-val joularCoreExecutablePathProvider = providers.gradleProperty("joularcore.path")
+val explicitJoularCorePath = providers.gradleProperty("joularcore.path")
+    .orElse(providers.gradleProperty("joularCoreExecutablePath"))
+
+val shouldBuildJoularCore = !explicitJoularCorePath.isPresent
+
+val joularCoreExecutablePathProvider = explicitJoularCorePath
     .orElse(layout.buildDirectory.file("tools/joularcore").map { it.asFile.absolutePath })
 
 tasks.register<BuildJoularCoreTask>("buildJoularCore") {
@@ -21,7 +26,9 @@ tasks.register<BuildJoularCoreTask>("buildJoularCore") {
 }
 
     tasks.register<RunMeasuredScenarioTask>("runMeasuredScenario") {
-        dependsOn("buildJoularCore")
+        if (shouldBuildJoularCore) {
+            dependsOn("buildJoularCore")
+        }
         group = "Energy Measurement"
         petclinicDir.set(layout.projectDirectory.dir("spring-petclinic"))
         scenarioFile.set(layout.projectDirectory.file(providers.gradleProperty("scenario").get()))
@@ -83,7 +90,9 @@ scenarioFiles.forEach { scFile ->
     val groupName = if (groupSuffix.isEmpty()) "Energy Measurement" else "Energy Measurement." + groupSuffix
 
     val provider = tasks.register<RunMeasuredScenarioTask>(fileTaskName) {
-        dependsOn("buildJoularCore")
+        if (shouldBuildJoularCore) {
+            dependsOn("buildJoularCore")
+        }
         // Group places the task under e.g. "Energy Measurement/unit_test_scenarios/component_tests"
         group = groupName
         description = "Run scenario $relPath"
