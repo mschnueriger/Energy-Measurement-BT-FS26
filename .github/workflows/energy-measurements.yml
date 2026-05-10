@@ -103,7 +103,7 @@ jobs:
             ~/.gradle/wrapper
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle.properties') }}
       - name: Setup k6
-        uses: grafana/setup-k6@v1
+        uses: grafana/setup-k6-action@v1
         with:
           version: v0.49.0
       - name: Run scenario
