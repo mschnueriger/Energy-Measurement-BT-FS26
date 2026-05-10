@@ -48,6 +48,9 @@ open class RunMeasuredScenarioTask : DefaultTask() {
     val prewarmIterations: Property<Int> = project.objects.property(Int::class.java).convention(0)
 
     @get:Input
+    val prewarmDurationSeconds: Property<Int> = project.objects.property(Int::class.java).convention(20)
+
+    @get:Input
     val testRepetitions: Property<Int> = project.objects.property(Int::class.java).convention(1)
 
     @TaskAction
@@ -60,6 +63,7 @@ open class RunMeasuredScenarioTask : DefaultTask() {
             resultsRootDir = resultsRootDir.asFile.get(),
             iterations = iterations.get().let { if (it > 0) it else null },
             prewarmIterations = prewarmIterations.get().let { if (it > 0) it else null },
+            prewarmDurationSeconds = prewarmDurationSeconds.get().let { if (it > 0) it else 1 },
             testRepetitions = testRepetitions.get().let { if (it > 0) it else 1 }
         )
 

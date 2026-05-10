@@ -37,11 +37,25 @@ data class RunLayout(
          * Create a RunLayout (per-repetition) inside an existing scenario directory.
          * Uses the scheme: "<safeScenario>__<timestamp>" for the run subdirectory.
          */
-        fun createRunLayoutUnder(scenarioDir: File, scenarioName: String, repetitions: Int, iterations: Int?): RunLayout {
+        fun createRunLayoutUnder(
+            scenarioDir: File,
+            scenarioName: String,
+            repetitions: Int,
+            iterations: Int?
+        ): RunLayout = createRunLayoutUnder(scenarioDir, scenarioName, repetitions, iterations, null)
+
+        fun createRunLayoutUnder(
+            scenarioDir: File,
+            scenarioName: String,
+            repetitions: Int,
+            iterations: Int?,
+            repetitionOrdinal: Int? = null
+        ): RunLayout {
             val timestamp = FileUtils.timestampNow()
             val safeScenario = scenarioName.replace(Regex("[^A-Za-z0-9._-]"), "_")
             val iterationsLabel = iterations ?: 0
-            val runId = "${safeScenario}_n${repetitions}_i${iterationsLabel}__${timestamp}"
+            val ordinalSuffix = repetitionOrdinal?.let { "-$it" } ?: ""
+            val runId = "${safeScenario}_n${repetitions}_i${iterationsLabel}__${timestamp}${ordinalSuffix}"
             val runDir = File(scenarioDir, runId)
             FileUtils.ensureDir(runDir.absolutePath)
 

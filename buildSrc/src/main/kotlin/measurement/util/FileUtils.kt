@@ -11,7 +11,7 @@ object FileUtils {
 
     /**
      * Return a compact timestamp suitable for filenames.
-     * Uses epoch millis to avoid characters that are problematic in filenames.
+     * Format: dd-MM-yyyy-HH-mm-ss (second precision, human-readable).
      */
     fun timestampNow(): String = LocalDateTime.now().format(dateTimeFormatter)
 

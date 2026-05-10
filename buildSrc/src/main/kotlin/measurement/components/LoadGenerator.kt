@@ -12,7 +12,7 @@ import java.io.File
  *
  * Environment variable BASE_URL is provided as http://localhost:<targetPort>
  */
-class LoadGenerator {
+class LoadGenerator : ILoadGenerator {
 
     /**
      * Run the given k6 scenario file.
@@ -27,7 +27,7 @@ class LoadGenerator {
      *
      * @param durationSeconds duration of the prewarm run in seconds
      */
-    fun prewarmScenario(scenarioFile: File, targetPort: Int, stdoutLog: File, durationSeconds: Int = 20, iterations: Int? = null) {
+    override fun prewarmScenario(scenarioFile: File, targetPort: Int, stdoutLog: File, durationSeconds: Int, iterations: Int?) {
         FileUtils.ensureDir((stdoutLog.parentFile ?: File("/tmp")).absolutePath)
         val logFile = stdoutLog
         FileUtils.ensureDir(logFile.parent ?: "/tmp")
@@ -58,7 +58,7 @@ class LoadGenerator {
     /**
      * Run the full measurement scenario, writing summary and stdout artifacts.
      */
-    fun runScenario(scenarioFile: File, targetPort: Int, summaryFile: File, stdoutLog: File, iterations: Int? = null) {
+    override fun runScenario(scenarioFile: File, targetPort: Int, summaryFile: File, stdoutLog: File, iterations: Int?) {
         FileUtils.ensureDir(summaryFile.parent ?: "/tmp")
         FileUtils.ensureDir((stdoutLog.parentFile ?: File("/tmp")).absolutePath)
 

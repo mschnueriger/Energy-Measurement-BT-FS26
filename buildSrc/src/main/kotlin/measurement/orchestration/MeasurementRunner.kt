@@ -1,8 +1,9 @@
 package measurement.orchestration
 
 import measurement.components.ApplicationRunner
-import measurement.components.EnergyProfiler
-import measurement.components.LoadGenerator
+import measurement.components.IApplicationRunner
+import measurement.components.IEnergyProfiler
+import measurement.components.ILoadGenerator
 import measurement.model.MeasurementConfig
 import measurement.model.RunLayout
 import measurement.util.FileUtils
@@ -16,32 +17,48 @@ import java.lang.System.currentTimeMillis
  * Usage:
  *   MeasurementRunner(config).run()
  */
-class MeasurementRunner(private val config: MeasurementConfig) {
+class MeasurementRunner(
+    private val config: MeasurementConfig,
+    private val applicationRunnerFactory: (File, File) -> IApplicationRunner = { petclinicDir, log ->
+        ApplicationRunner(
+            petclinicDir,
+            log
+        )
+    },
+    private val energyProfilerFactory: () -> IEnergyProfiler = { measurement.components.EnergyProfiler() },
+    private val loadGeneratorFactory: () -> ILoadGenerator = { measurement.components.LoadGenerator() }
+) {
 
-    fun run(): java.io.File? {
+    fun run(): File? {
         val repetitions = if (config.testRepetitions > 0) config.testRepetitions else 1
 
         // Prepare a scenario-level directory (including repetitions/iterations in the name) and an application log
         val scenarioName = config.scenarioFile.nameWithoutExtension
-        val scenarioDir = RunLayout.createScenarioDir(config.resultsRootDir, scenarioName, repetitions, config.iterations)
+        val scenarioDir =
+            RunLayout.createScenarioDir(config.resultsRootDir, scenarioName, repetitions, config.iterations)
         val appLog = File(scenarioDir, "petclinic.log")
 
-        var appRunner: ApplicationRunner? = null
+        var appRunner: IApplicationRunner? = null
         var appPid: Long? = null
-        var profiler: EnergyProfiler? = null
+        var profiler: IEnergyProfiler? = null
 
         // Start the application once and prewarm once to reduce repeated JVM startup overhead.
         try {
-            appRunner = ApplicationRunner(config.petclinicDir, appLog)
+            appRunner = applicationRunnerFactory(config.petclinicDir, appLog)
             val preExisting = ApplicationRunner.findPidsListeningOnPort(config.appPort)
             appRunner.start(config.appPort)
 
             // wait for HTTP readiness first
             try {
                 HttpUtils.waitForUrl("http://localhost:${config.appPort}", timeoutMillis = 60_000)
-                appPid = appRunner.waitUntilReady(config.appPort, preExisting, timeoutMillis = 15_000)
+                appPid = appRunner.waitUntilReady(
+                    config.appPort,
+                    preExisting,
+                    timeoutMillis = 15_000,
+                    pollIntervalMillis = 500
+                )
             } catch (e: Exception) {
-            // Failed to start app — create a single metadata entry and abort
+                // Failed to start app — create a single metadata entry and abort
                 val layout = RunLayout.createRunLayoutUnder(scenarioDir, scenarioName, repetitions, config.iterations)
                 val metadata = buildString {
                     append("{\n")
@@ -89,22 +106,28 @@ class MeasurementRunner(private val config: MeasurementConfig) {
             try {
                 val prewarmLog = File(scenarioDir, "k6-prewarm-stdout.log")
                 FileUtils.ensureDir(prewarmLog.parent ?: scenarioDir.absolutePath)
-                val prewarmGen = LoadGenerator()
+                val prewarmGen: ILoadGenerator = loadGeneratorFactory()
                 prewarmGen.prewarmScenario(
                     config.scenarioFile,
                     config.appPort,
                     prewarmLog,
-                    durationSeconds = 20,
+                    durationSeconds = config.prewarmDurationSeconds,
                     iterations = config.prewarmIterations
                 )
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 // do not fail; continue with repetitions but record prewarm note per-run later if needed
             }
 
             // Run the repetitions; for each repetition start JoularCore, run k6, then stop JoularCore
             for (rep in 1..repetitions) {
                 val startedAt = currentTimeMillis()
-                val layout = RunLayout.createRunLayoutUnder(scenarioDir, scenarioName, repetitions, config.iterations)
+                val layout = RunLayout.createRunLayoutUnder(
+                    scenarioDir,
+                    scenarioName,
+                    repetitions,
+                    config.iterations,
+                    repetitionOrdinal = rep
+                )
 
                 var finishedAt: Long = startedAt
                 var errorNote: String? = null
@@ -112,15 +135,16 @@ class MeasurementRunner(private val config: MeasurementConfig) {
                 try {
                     // Start profiler for this repetition
                     try {
-                        profiler = EnergyProfiler()
+                        profiler = energyProfilerFactory()
                         profiler.start(config.joularCoreExecutablePath, appPid, layout.joularCoreCsv)
                     } catch (e: Exception) {
-                        errorNote = errorNote?.let { "$it; Failed to start EnergyProfiler: ${e.message}" } ?: "Failed to start EnergyProfiler: ${e.message}"
+                        errorNote = errorNote?.let { "$it; Failed to start EnergyProfiler: ${e.message}" }
+                            ?: "Failed to start EnergyProfiler: ${e.message}"
                     }
 
                     // Run the k6 scenario
                     try {
-                        val loadGen = LoadGenerator()
+                        val loadGen = loadGeneratorFactory()
                         loadGen.runScenario(
                             config.scenarioFile,
                             config.appPort,

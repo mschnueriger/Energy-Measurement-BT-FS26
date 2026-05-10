@@ -41,6 +41,11 @@ tasks.register<RunJoularCoreAnalyzerTask>("runJoularCoreAnalyzer") {
 
 dependencies {
     implementation("org.json:json:20240303")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.9.3")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 // --- Dynamically register a measured-scenario task for every .js file under scenarios/
