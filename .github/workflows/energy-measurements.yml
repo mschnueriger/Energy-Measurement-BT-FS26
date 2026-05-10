@@ -102,10 +102,10 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle.properties') }}
-      - name: Install k6
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y k6
+      - name: Setup k6
+        uses: grafana/setup-k6@v1
+        with:
+          version: v0.49.0
       - name: Run scenario
         run: |
           set -euo pipefail
