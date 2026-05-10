@@ -100,6 +100,14 @@ build/measurements/
 | Petclinic fails to start | Inspect `petclinic.log`, free the desired port, and rerun. The orchestrator still writes `metadata.json` with the captured failure reason. |
 | No metadata generated | Ensure `-PresultsRootDir` is writable and that the Gradle task completed without fatal errors. |
 
+## Local toolchain overrides
+
+- Copy [`gradle-local.properties.example`](gradle-local.properties.example:1) to `gradle-local.properties` (ignored via [`.gitignore`](.gitignore:1)). Add `org.gradle.java.home` and `cargo.path` entries that point to your workstation’s JDK and cargo binaries. The wrapper sources this file before the shared [`gradle.properties`](gradle.properties:1), so contributors keep their preferred toolchains locally while CI continues using the portable defaults checked into the repo.
+
+## Local toolchain overrides
+
+- [`gradle-local.properties`](gradle-local.properties:1) is pre-populated with this machine’s Corretto 21 and Cargo locations; adjust as needed or copy [`gradle-local.properties.example`](gradle-local.properties.example:1) to bootstrap different paths on another box. Source [`scripts/gradle-local.sh`](scripts/gradle-local.sh:1) (for example `source scripts/gradle-local.sh && ./gradlew test`) to export those overrides into your shell before running Gradle. CI continues using the portable defaults in [`gradle.properties`](gradle.properties:1).
+
 ## GitHub automation prerequisites
 
 The dashboard workflow in [`.github/workflows/energy-measurements.yml`](.github/workflows/energy-measurements.yml:1) runs automatically on push / PR, but the repository must be prepared once so other operators receive artifacts:
