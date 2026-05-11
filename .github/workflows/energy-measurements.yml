@@ -16,6 +16,8 @@ permissions:
   actions: read
   checks: write
   statuses: write
+  issues: write
+  pull-requests: write
   pages: write
   id-token: write
 

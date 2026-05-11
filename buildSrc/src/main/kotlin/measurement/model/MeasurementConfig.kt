@@ -18,7 +18,7 @@ data class MeasurementConfig(
     /** Number of iterations for the prewarm k6 run. If null or <=0 then duration-based prewarm is used. */
     val prewarmIterations: Int? = null,
     /** Duration for the prewarm run when iteration-based mode is not used. */
-    val prewarmDurationSeconds: Int = 20,
+    val prewarmDurationSeconds: Int = 5,
     /** Number of times to repeat the whole measured scenario (per-run directories will be created). */
     val testRepetitions: Int = 1
 )
