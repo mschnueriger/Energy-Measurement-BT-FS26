@@ -225,6 +225,7 @@ jobs:
             const rounded = Math.round(num * 10) / 10;
             return unit ? `${rounded} ${unit}` : `${rounded}`;
           };
+          const commitLine = `Commit: \`${process.env.GITHUB_SHA || 'unknown'}\``;
           let body = '### ⚡ Energy measurements\n\nNo catalog data was generated for this run.';
           if (exists) {
             const catalog = JSON.parse(fs.readFileSync(path, 'utf8'));
@@ -243,7 +244,7 @@ jobs:
               body = [
                 '### ⚡ Energy measurements',
                 '',
-                `Commit: \\`${process.env.GITHUB_SHA}\\``,
+                commitLine,
                 `Scenarios: **${total}** · Failing: **${failed}**`,
                 '',
                 '| Scenario | Mean power | Joules | k6 P95 | Status |',
