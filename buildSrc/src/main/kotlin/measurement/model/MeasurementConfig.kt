@@ -13,6 +13,8 @@ data class MeasurementConfig(
     val appPort: Int,
     val joularCoreExecutablePath: String,
     val resultsRootDir: File,
+    /** Max time allowed for Petclinic to become HTTP-ready before failing the run. */
+    val appStartupTimeoutMillis: Long = 300_000,
     /** Number of iterations for the measured k6 run. If null or <=0 then iterations are not forced. */
     val iterations: Int? = null,
     /** Number of iterations for the prewarm k6 run. If null or <=0 then duration-based prewarm is used. */

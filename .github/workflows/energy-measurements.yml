@@ -52,6 +52,7 @@ jobs:
     outputs:
       joularcore: ${{ steps.locate.outputs.path }}
       gradle_state_present: ${{ steps.archive-gradle-state.outputs.present }}
+      petclinic_jar: ${{ steps.stage-petclinic.outputs.path }}
     env:
       JOULARCORE_VERSION_OVERRIDE: ${{ secrets.JOULARCORE_VERSION_OVERRIDE }}
     steps:
@@ -74,6 +75,8 @@ jobs:
           key: ${{ runner.os }}-joularcore-${{ hashFiles('buildSrc/**', 'build.gradle.kts', 'settings.gradle.kts') }}
       - name: Build JoularCore
         run: ./gradlew buildJoularCore --no-daemon --console=plain
+      - name: Build Petclinic bootJar
+        run: ./gradlew :spring-petclinic:bootJar --no-daemon --console=plain
       - id: locate
         run: |
           JPATH=$(find "$PWD/build/tools" -type f -name 'joularcore' -perm -111 | head -n 1)
@@ -91,6 +94,23 @@ jobs:
         with:
           name: joularcore
           path: build/tools/joularcore-dist
+      - name: Stage Petclinic jar
+        id: stage-petclinic
+        run: |
+          set -euo pipefail
+          SRC=$(find spring-petclinic/build/libs -maxdepth 1 -name '*.jar' | head -n 1)
+          if [ -z "$SRC" ]; then
+            echo "Unable to locate Petclinic boot jar" >&2
+            exit 1
+          fi
+          mkdir -p spring-petclinic/build/libs
+          cp "$SRC" spring-petclinic/build/libs/petclinic.jar
+          echo "path=spring-petclinic/build/libs/petclinic.jar" >> "$GITHUB_OUTPUT"
+      - name: Upload Petclinic jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: petclinic-jar
+          path: spring-petclinic/build/libs/petclinic.jar
       - name: Archive Gradle state
         id: archive-gradle-state
         run: bash scripts/ci/archive-gradle-state.sh gradle-state.tgz
@@ -137,6 +157,11 @@ jobs:
         with:
           name: joularcore
           path: build/tools
+      - name: Download Petclinic jar
+        uses: actions/download-artifact@v4
+        with:
+          name: petclinic-jar
+          path: spring-petclinic/build/libs
       - name: Setup k6
         uses: grafana/setup-k6-action@v1
         with:
@@ -155,6 +180,7 @@ jobs:
             -PtestRepetitions=${{ matrix.scenario.repetitions }} \
             ${EXTRA_ITERATIONS} \
             -PjoularCoreExecutablePath="${{ needs.build-tools.outputs.joularcore }}" \
+            -PappStartupTimeoutMillis=300000 \
             -PappPort=$APP_PORT \
             --no-daemon --console=plain
       - name: Upload measurements

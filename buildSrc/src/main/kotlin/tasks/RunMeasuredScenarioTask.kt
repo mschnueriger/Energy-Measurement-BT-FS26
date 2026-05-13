@@ -53,14 +53,20 @@ open class RunMeasuredScenarioTask : DefaultTask() {
     @get:Input
     val testRepetitions: Property<Int> = project.objects.property(Int::class.java).convention(1)
 
+    @get:Input
+    val appStartupTimeoutMillis: Property<Long> = project.objects.property(Long::class.javaObjectType).convention(300_000L)
+
     @TaskAction
     fun runMeasuredScenario() {
+        project.findProperty("appStartupTimeoutMillis")?.toString()?.toLongOrNull()?.let { appStartupTimeoutMillis.set(it) }
+
         val config = MeasurementConfig(
             petclinicDir = petclinicDir.asFile.get(),
             scenarioFile = scenarioFile.asFile.get(),
             appPort = appPort.get(),
             joularCoreExecutablePath = joularCoreExecutablePath.get(),
             resultsRootDir = resultsRootDir.asFile.get(),
+            appStartupTimeoutMillis = appStartupTimeoutMillis.get(),
             iterations = iterations.get().let { if (it > 0) it else null },
             prewarmIterations = prewarmIterations.get().let { if (it > 0) it else null },
             prewarmDurationSeconds = prewarmDurationSeconds.get().let { if (it > 0) it else 1 },

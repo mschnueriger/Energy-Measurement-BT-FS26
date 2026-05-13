@@ -33,6 +33,25 @@ class ApplicationRunner(private val petclinicDir: File, private val logFile: Fil
      */
     override fun start(port: Int) {
         FileUtils.ensureDir((logFile.parentFile ?: File("/tmp")).absolutePath)
+
+        val bootJar = findBootJar()
+        if (bootJar != null) {
+            val args = listOf(
+                "java",
+                "-jar",
+                bootJar.absolutePath,
+                "--spring.devtools.restart.enabled=false",
+                "--server.port=$port"
+            )
+            val pb = ProcessBuilder(args)
+                .directory(petclinicDir)
+                .redirectOutput(logFile)
+                .redirectErrorStream(true)
+            pb.environment()["SPRING_DEVTOOLS_RESTART"] = "false"
+            process = pb.start()
+            return
+        }
+
         val wrapper = when {
             isWindows() && File(petclinicDir, "gradlew.bat").exists() -> "gradlew.bat"
             File(petclinicDir, "gradlew").exists() -> "./gradlew"
@@ -40,10 +59,8 @@ class ApplicationRunner(private val petclinicDir: File, private val logFile: Fil
         }
 
         val args = if (wrapper.endsWith(".bat")) {
-            // Windows: call gradlew.bat bootRun --args=...
             listOf(wrapper, "bootRun", "--args=--spring.devtools.restart.enabled=false --server.port=$port")
         } else {
-            // Use shell so scripts run correctly
             val cmdline = "$wrapper bootRun --args='--spring.devtools.restart.enabled=false --server.port=$port'"
             listOf("bash", "-lc", cmdline)
         }
@@ -52,11 +69,15 @@ class ApplicationRunner(private val petclinicDir: File, private val logFile: Fil
             .directory(petclinicDir)
             .redirectOutput(logFile)
             .redirectErrorStream(true)
-
-        // also export a variable to hint devtools off
-        pb.environment().put("SPRING_DEVTOOLS_RESTART", "false")
-
+        pb.environment()["SPRING_DEVTOOLS_RESTART"] = "false"
         process = pb.start()
+    }
+
+    private fun findBootJar(): File? {
+        val libsDir = File(petclinicDir, "build/libs")
+        if (!libsDir.exists()) return null
+        return libsDir.listFiles { file -> file.isFile && file.extension == "jar" }
+            ?.maxByOrNull { it.lastModified() }
     }
 
     /**

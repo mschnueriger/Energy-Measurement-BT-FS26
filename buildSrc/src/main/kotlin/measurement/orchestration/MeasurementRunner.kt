@@ -50,7 +50,7 @@ class MeasurementRunner(
 
             // wait for HTTP readiness first
             try {
-                HttpUtils.waitForUrl("http://localhost:${config.appPort}", timeoutMillis = 60_000)
+                HttpUtils.waitForUrl("http://localhost:${config.appPort}", timeoutMillis = config.appStartupTimeoutMillis)
                 appPid = appRunner.waitUntilReady(
                     config.appPort,
                     preExisting,
@@ -76,7 +76,7 @@ class MeasurementRunner(
                     append("}\n")
                 }
                 FileUtils.writeJson(layout.metadataJson.absolutePath, metadata)
-                return scenarioDir
+                throw IllegalStateException("Failed to start application", e)
             }
 
             if (appPid == null) {
@@ -97,7 +97,7 @@ class MeasurementRunner(
                     append("}\n")
                 }
                 FileUtils.writeJson(layout.metadataJson.absolutePath, metadata)
-                return scenarioDir
+                throw IllegalStateException("Unable to determine Petclinic PID listening on port ${config.appPort}")
             }
 
             appRunner.setDiscoveredPid(appPid)
