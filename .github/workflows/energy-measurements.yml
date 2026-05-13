@@ -76,7 +76,9 @@ jobs:
       - name: Build JoularCore
         run: ./gradlew buildJoularCore --no-daemon --console=plain
       - name: Build Petclinic bootJar
-        run: ./gradlew :spring-petclinic:bootJar --no-daemon --console=plain
+        run: |
+          cd spring-petclinic
+          ./gradlew bootJar --no-daemon --console=plain
       - id: locate
         run: |
           JPATH=$(find "$PWD/build/tools" -type f -name 'joularcore' -perm -111 | head -n 1)
