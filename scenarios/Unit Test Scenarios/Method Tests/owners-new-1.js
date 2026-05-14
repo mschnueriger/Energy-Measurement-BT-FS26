@@ -3,16 +3,16 @@ import { check, sleep } from 'k6';
 
 export const options = {
     vus: 1,
-    iterations: 1,
+    iterations: 20,
 };
 
 const baseUrl = __ENV.BASE_URL || 'http://localhost:8080';
 
 export default function () {
-    const res = http.get(`${baseUrl}/owners/find`);
+    const res = http.get(`${baseUrl}/owners/new`);
 
     check(res, {
-        'owners/find status is 200': (r) => r.status === 200,
+        'owner new form status is 200': (r) => r.status === 200,
     });
 
     sleep(1);

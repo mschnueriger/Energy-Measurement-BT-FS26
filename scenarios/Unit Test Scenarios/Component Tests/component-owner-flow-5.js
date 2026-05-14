@@ -3,7 +3,7 @@ import { check, sleep } from 'k6';
 
 export const options = {
     vus: 1,
-    iterations: 5,
+    iterations: 20,
 };
 
 const baseUrl = __ENV.BASE_URL || 'http://localhost:8080';
