@@ -139,10 +139,6 @@ jobs:
   run-scenarios:
     runs-on: ubuntu-latest
     needs: [ determine-scenarios, build-tools ]
-    strategy:
-      matrix:
-        scenario: ${{ fromJSON(needs.determine-scenarios.outputs.matrix) }}
-      max-parallel: 1
     env:
       K6_TOKENS: ${{ secrets.K6_TOKENS }}
     steps:
@@ -181,29 +177,49 @@ jobs:
         uses: grafana/setup-k6-action@v1
         with:
           version: v0.49.0
-      - name: Run scenario
+      - name: Run all scenarios sequentially
         env:
-          JOULARCORE_EXECUTABLE: ${{ format('{0}/{1}', github.workspace, needs.build-tools.outputs.joularcore) }}
+          SCENARIO_MATRIX: ${{ needs.determine-scenarios.outputs.matrix }}
         run: |
           set -euo pipefail
-          rm -rf build/measurements
-          EXTRA_ITERATIONS=""
-          if [ "${{ matrix.scenario.iterations }}" -gt 0 ]; then
-            EXTRA_ITERATIONS="-Piterations=${{ matrix.scenario.iterations }}"
+          if [ -z "${SCENARIO_MATRIX:-}" ] || [ "$SCENARIO_MATRIX" = "[]" ]; then
+            echo "No scenarios materialized; skipping."
+            exit 0
           fi
-          APP_PORT=$((8000 + ${{ strategy.job-index }}))
-          ./gradlew runMeasuredScenario \
-            -Pscenario="${{ matrix.scenario.path }}" \
-            -PtestRepetitions=${{ matrix.scenario.repetitions }} \
-            ${EXTRA_ITERATIONS} \
-            -PjoularCoreExecutablePath="$JOULARCORE_EXECUTABLE" \
-            -PappStartupTimeoutMillis=300000 \
-            -PappPort=$APP_PORT \
-            --console=plain
-      - name: Upload measurements
+
+          rm -rf build/measurements
+          mkdir -p build
+          echo "$SCENARIO_MATRIX" | jq -c '.[]' > build/scenarios.jsonl
+
+          idx=0
+          while IFS= read -r scenario; do
+            idx=$((idx + 1))
+            SCENARIO_PATH=$(echo "$scenario" | jq -r '.path')
+            SCENARIO_SLUG=$(echo "$scenario" | jq -r '.slug')
+            ITERATIONS=$(echo "$scenario" | jq -r '.iterations')
+            REPETITIONS=$(echo "$scenario" | jq -r '.repetitions')
+            APP_PORT=$((8000 + idx - 1))
+
+            echo "::group::Running ${SCENARIO_SLUG} (port ${APP_PORT})"
+            GRADLE_CMD=(./gradlew runMeasuredScenario)
+            GRADLE_CMD+=(-Pscenario="$SCENARIO_PATH")
+            GRADLE_CMD+=(-PtestRepetitions=$REPETITIONS)
+            if [ "$ITERATIONS" -gt 0 ]; then
+              GRADLE_CMD+=(-Piterations=$ITERATIONS)
+            fi
+            GRADLE_CMD+=(-PjoularCoreExecutablePath="${{ github.workspace }}/build/tools/joularcore-dist/joularcore")
+            GRADLE_CMD+=(-PappStartupTimeoutMillis=300000)
+            GRADLE_CMD+=(-PappPort=$APP_PORT)
+            GRADLE_CMD+=(--console=plain)
+            "${GRADLE_CMD[@]}"
+            echo "::endgroup::"
+          done < build/scenarios.jsonl
+
+          rm -f build/scenarios.jsonl
+      - name: Upload measurements batch
         uses: actions/upload-artifact@v4
         with:
-          name: measurements-${{ matrix.scenario.slug }}
+          name: measurements-batch
           if-no-files-found: warn
           path: |
             build/measurements/**
