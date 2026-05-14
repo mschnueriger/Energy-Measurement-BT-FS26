@@ -158,3 +158,11 @@ tasks.register("runAndAnalyzeScenario") {
     dependsOn("runMeasuredScenario")
     finalizedBy("runJoularCoreAnalyzer")
 }
+
+// Convenience supertask: run every measured scenario (via runAllScenarios) and then analyze all produced batches.
+tasks.register("runAndAnalyzeAllScenarios") {
+    group = "Energy Measurement"
+    description = "Run every scenario defined under the scenarios/ directory and then analyze the aggregate measurements."
+    dependsOn("runAllScenarios")
+    finalizedBy("runJoularCoreAnalyzer")
+}
