@@ -73,7 +73,14 @@ jobs:
         with:
           path: build/tools/joularcore-src
           key: ${{ runner.os }}-joularcore-${{ hashFiles('buildSrc/**', 'build.gradle.kts', 'settings.gradle.kts') }}
+      - name: Cache JoularCore binary
+        id: cache-joularcore
+        uses: actions/cache@v4
+        with:
+          path: build/tools/joularcore-dist
+          key: ${{ runner.os }}-joularcore-bin-${{ hashFiles('buildSrc/**', 'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties') }}
       - name: Build JoularCore
+        if: steps.cache-joularcore.outputs.cache-hit != 'true'
         run: ./gradlew buildJoularCore --no-daemon --console=plain
       - name: Build Petclinic bootJar
         run: |
@@ -88,7 +95,11 @@ jobs:
           fi
           DEST="$PWD/build/tools/joularcore-dist"
           mkdir -p "$DEST"
-          cp "$JPATH" "$DEST/joularcore"
+          if [ "$JPATH" != "$DEST/joularcore" ]; then
+            cp "$JPATH" "$DEST/joularcore"
+          else
+            echo "Using cached JoularCore binary"
+          fi
           chmod +x "$DEST/joularcore"
           echo "path=build/tools/joularcore-dist/joularcore" >> "$GITHUB_OUTPUT"
       - name: Upload JoularCore binary
@@ -125,7 +136,7 @@ jobs:
 
   run-scenarios:
     runs-on: ubuntu-latest
-    needs: [determine-scenarios, build-tools]
+    needs: [ determine-scenarios, build-tools ]
     strategy:
       matrix:
         scenario: ${{ fromJSON(needs.determine-scenarios.outputs.matrix) }}
