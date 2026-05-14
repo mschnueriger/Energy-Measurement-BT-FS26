@@ -79,6 +79,8 @@ jobs:
         with:
           path: build/tools/joularcore-dist
           key: ${{ runner.os }}-joularcore-bin-${{ hashFiles('buildSrc/**', 'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties') }}
+      - name: Precompile buildSrc
+        run: ./gradlew -p buildSrc build --no-daemon --console=plain
       - name: Build JoularCore
         if: steps.cache-joularcore.outputs.cache-hit != 'true'
         run: ./gradlew buildJoularCore --no-daemon --console=plain
