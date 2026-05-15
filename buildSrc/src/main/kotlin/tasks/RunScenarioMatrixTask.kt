@@ -69,6 +69,7 @@ abstract class RunScenarioMatrixTask : DefaultTask() {
             val appPort = basePort + index
 
             logger.lifecycle("Running scenario $slug on port $appPort (repetitions=$repetitions, iterations=$iterations)")
+            val scenarioStart = System.currentTimeMillis()
 
             val config = MeasurementConfig(
                 petclinicDir = petclinicDirFile,
@@ -84,6 +85,11 @@ abstract class RunScenarioMatrixTask : DefaultTask() {
             )
 
             MeasurementRunner(config).run()
+
+            val scenarioDurationMillis = System.currentTimeMillis() - scenarioStart
+            logger.lifecycle(
+                "Finished scenario $slug in ${scenarioDurationMillis / 1000.0}s (port=$appPort, repetitions=$repetitions, iterations=$iterations)"
+            )
         }
     }
 }
