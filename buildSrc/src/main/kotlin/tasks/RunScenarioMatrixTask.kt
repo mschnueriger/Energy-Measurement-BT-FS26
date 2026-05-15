@@ -38,7 +38,7 @@ abstract class RunScenarioMatrixTask : DefaultTask() {
     val prewarmIterations: Property<Int> = project.objects.property(Int::class.java).convention(0)
 
     @get:Input
-    val prewarmDurationSeconds: Property<Int> = project.objects.property(Int::class.java).convention(20)
+    val prewarmDurationSeconds: Property<Int> = project.objects.property(Int::class.java).convention(5)
 
     @TaskAction
     fun runMatrix() {
