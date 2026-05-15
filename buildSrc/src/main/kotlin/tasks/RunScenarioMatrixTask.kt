@@ -2,6 +2,8 @@ package tasks
 
 import measurement.model.MeasurementConfig
 import measurement.orchestration.MeasurementRunner
+import measurement.orchestration.ScenarioBatchRunner
+import measurement.orchestration.ScenarioExecutor
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
@@ -40,6 +42,12 @@ abstract class RunScenarioMatrixTask : DefaultTask() {
     @get:Input
     val prewarmDurationSeconds: Property<Int> = project.objects.property(Int::class.java).convention(5)
 
+    @get:Input
+    val sharedApplication: Property<Boolean> = project.objects.property(Boolean::class.java).convention(false)
+
+    @get:Input
+    val resetStrategyId: Property<String> = project.objects.property(String::class.java).convention("noop")
+
     @TaskAction
     fun runMatrix() {
         val matrixText = scenarioMatrixFile.asFile.get().readText()
@@ -59,6 +67,7 @@ abstract class RunScenarioMatrixTask : DefaultTask() {
         val configuredPrewarmDuration = prewarmDurationSeconds.get()
         val normalizedPrewarmDuration = if (configuredPrewarmDuration > 0) configuredPrewarmDuration else 1
 
+        val configs = mutableListOf<MeasurementConfig>()
         for (index in 0 until matrix.length()) {
             val scenarioObj = matrix.getJSONObject(index)
             val scenarioPath = scenarioObj.getString("path")
@@ -69,8 +78,6 @@ abstract class RunScenarioMatrixTask : DefaultTask() {
             val appPort = basePort + index
 
             logger.lifecycle("Running scenario $slug on port $appPort (repetitions=$repetitions, iterations=$iterations)")
-            val scenarioStart = System.currentTimeMillis()
-
             val config = MeasurementConfig(
                 petclinicDir = petclinicDirFile,
                 scenarioFile = scenarioFile,
@@ -81,15 +88,23 @@ abstract class RunScenarioMatrixTask : DefaultTask() {
                 iterations = iterations.takeIf { it > 0 },
                 prewarmIterations = configuredPrewarmIterations.takeIf { it > 0 },
                 prewarmDurationSeconds = normalizedPrewarmDuration,
-                testRepetitions = repetitions
+                testRepetitions = repetitions,
+                sharedApplication = sharedApplication.get(),
+                resetStrategyId = resetStrategyId.get()
             )
+            configs.add(config)
+        }
 
-            MeasurementRunner(config).run()
-
-            val scenarioDurationMillis = System.currentTimeMillis() - scenarioStart
-            logger.lifecycle(
-                "Finished scenario $slug in ${scenarioDurationMillis / 1000.0}s (port=$appPort, repetitions=$repetitions, iterations=$iterations)"
+        val shared = sharedApplication.get()
+        if (shared) {
+            val scenarioExecutor = ScenarioExecutor(
+                energyProfilerFactory = { measurement.components.EnergyProfiler() },
+                loadGeneratorFactory = { measurement.components.LoadGenerator() }
             )
+            logger.lifecycle("Shared application mode enabled; running ${configs.size} scenarios in a single JVM")
+            ScenarioBatchRunner(scenarioExecutor).runBatch(configs)
+        } else {
+            configs.forEach { MeasurementRunner(it).run() }
         }
     }
 }

@@ -10,6 +10,10 @@ on:
         description: 'Optional glob (e.g., scenarios/**/owners*.js) to limit the matrix'
         required: false
         default: ''
+      reset_strategy:
+        description: 'Reset strategy id for shared application mode (default: noop)'
+        required: false
+        default: 'noop'
 
 permissions:
   contents: read
@@ -202,6 +206,8 @@ jobs:
             -PscenarioMatrixFile="${{ github.workspace }}/build/scenario-matrix.json" \
             -PjoularCoreExecutablePath="${{ github.workspace }}/build/tools/joularcore-dist/joularcore" \
             -PappStartupTimeoutMillis=300000 \
+            -PsharedApp=true \
+            -PresetStrategy=${{ inputs.reset_strategy || 'noop' }} \
             --console=plain
       - name: Upload measurements batch
         uses: actions/upload-artifact@v4

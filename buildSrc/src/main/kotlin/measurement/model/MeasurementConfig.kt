@@ -22,5 +22,9 @@ data class MeasurementConfig(
     /** Duration for the prewarm run when iteration-based mode is not used. */
     val prewarmDurationSeconds: Int = 5,
     /** Number of times to repeat the whole measured scenario (per-run directories will be created). */
-    val testRepetitions: Int = 1
+    val testRepetitions: Int = 1,
+    /** When true, assume Petclinic is started externally and reused across scenarios. */
+    val sharedApplication: Boolean = false,
+    /** Identify the reset strategy between scenarios when sharedApplication is true. */
+    val resetStrategyId: String = "noop"
 )
