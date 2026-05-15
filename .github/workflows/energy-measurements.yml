@@ -189,10 +189,11 @@ jobs:
 
           rm -rf build/measurements
           mkdir -p build
-          echo "$SCENARIO_MATRIX" | jq -c '.[]' > build/scenarios.jsonl
+
+          mapfile -t scenarios < <(printf '%s\n' "$SCENARIO_MATRIX" | jq -c '.[]')
 
           idx=0
-          while IFS= read -r scenario; do
+          for scenario in "${scenarios[@]}"; do
             idx=$((idx + 1))
             SCENARIO_PATH=$(echo "$scenario" | jq -r '.path')
             SCENARIO_SLUG=$(echo "$scenario" | jq -r '.slug')
@@ -213,9 +214,7 @@ jobs:
             GRADLE_CMD+=(--console=plain)
             "${GRADLE_CMD[@]}"
             echo "::endgroup::"
-          done < build/scenarios.jsonl
-
-          rm -f build/scenarios.jsonl
+          done
       - name: Upload measurements batch
         uses: actions/upload-artifact@v4
         with:
