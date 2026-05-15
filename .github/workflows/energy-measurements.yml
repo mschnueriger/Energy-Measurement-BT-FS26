@@ -177,7 +177,7 @@ jobs:
         uses: grafana/setup-k6-action@v1
         with:
           version: v0.49.0
-      - name: Run all scenarios sequentially
+      - name: Persist scenario matrix
         env:
           SCENARIO_MATRIX: ${{ needs.determine-scenarios.outputs.matrix }}
         run: |
@@ -186,35 +186,23 @@ jobs:
             echo "No scenarios materialized; skipping."
             exit 0
           fi
+          mkdir -p build
+          printf '%s\n' "$SCENARIO_MATRIX" > build/scenario-matrix.json
+      - name: Run all scenarios sequentially
+        run: |
+          set -euo pipefail
+          if [ ! -s build/scenario-matrix.json ]; then
+            echo "No scenarios materialized; skipping."
+            exit 0
+          fi
 
           rm -rf build/measurements
-          mkdir -p build
 
-          mapfile -t scenarios < <(printf '%s\n' "$SCENARIO_MATRIX" | jq -c '.[]')
-
-          idx=0
-          for scenario in "${scenarios[@]}"; do
-            idx=$((idx + 1))
-            SCENARIO_PATH=$(echo "$scenario" | jq -r '.path')
-            SCENARIO_SLUG=$(echo "$scenario" | jq -r '.slug')
-            ITERATIONS=$(echo "$scenario" | jq -r '.iterations')
-            REPETITIONS=$(echo "$scenario" | jq -r '.repetitions')
-            APP_PORT=$((8000 + idx - 1))
-
-            echo "::group::Running ${SCENARIO_SLUG} (port ${APP_PORT})"
-            GRADLE_CMD=(./gradlew runMeasuredScenario)
-            GRADLE_CMD+=(-Pscenario="$SCENARIO_PATH")
-            GRADLE_CMD+=(-PtestRepetitions=$REPETITIONS)
-            if [ "$ITERATIONS" -gt 0 ]; then
-              GRADLE_CMD+=(-Piterations=$ITERATIONS)
-            fi
-            GRADLE_CMD+=(-PjoularCoreExecutablePath="${{ github.workspace }}/build/tools/joularcore-dist/joularcore")
-            GRADLE_CMD+=(-PappStartupTimeoutMillis=300000)
-            GRADLE_CMD+=(-PappPort=$APP_PORT)
-            GRADLE_CMD+=(--console=plain)
-            "${GRADLE_CMD[@]}"
-            echo "::endgroup::"
-          done
+          ./gradlew runScenarioMatrix \
+            -PscenarioMatrixFile="${{ github.workspace }}/build/scenario-matrix.json" \
+            -PjoularCoreExecutablePath="${{ github.workspace }}/build/tools/joularcore-dist/joularcore" \
+            -PappStartupTimeoutMillis=300000 \
+            --console=plain
       - name: Upload measurements batch
         uses: actions/upload-artifact@v4
         with:

@@ -1,5 +1,6 @@
 import tasks.BuildJoularCoreTask
 import tasks.RunMeasuredScenarioTask
+import tasks.RunScenarioMatrixTask
 import tasks.RunJoularCoreAnalyzerTask
 
 plugins {
@@ -25,7 +26,7 @@ tasks.register<BuildJoularCoreTask>("buildJoularCore") {
     // config only
 }
 
-    tasks.register<RunMeasuredScenarioTask>("runMeasuredScenario") {
+tasks.register<RunMeasuredScenarioTask>("runMeasuredScenario") {
         if (shouldBuildJoularCore) {
             dependsOn("buildJoularCore")
         }
@@ -40,6 +41,22 @@ tasks.register<BuildJoularCoreTask>("buildJoularCore") {
         project.findProperty("prewarmIterations")?.toString()?.toIntOrNull()?.let { prewarmIterations.set(it) }
         project.findProperty("testRepetitions")?.toString()?.toIntOrNull()?.let { testRepetitions.set(it) }
     }
+
+tasks.register<RunScenarioMatrixTask>("runScenarioMatrix") {
+    if (shouldBuildJoularCore) {
+        dependsOn("buildJoularCore")
+    }
+    group = "Energy Measurement"
+    description = "Run every scenario described in a JSON matrix (one Gradle invocation)."
+    scenarioMatrixFile.set(layout.projectDirectory.file(providers.gradleProperty("scenarioMatrixFile").get()))
+    petclinicDir.set(layout.projectDirectory.dir("spring-petclinic"))
+    resultsRootDir.set(layout.buildDirectory.dir("measurements"))
+    joularCoreExecutablePath.set(joularCoreExecutablePathProvider)
+    project.findProperty("scenarioBasePort")?.toString()?.toIntOrNull()?.let { scenarioBasePort.set(it) }
+    project.findProperty("appStartupTimeoutMillis")?.toString()?.toLongOrNull()?.let { appStartupTimeoutMillis.set(it) }
+    project.findProperty("prewarmIterations")?.toString()?.toIntOrNull()?.let { prewarmIterations.set(it) }
+    project.findProperty("prewarmDurationSeconds")?.toString()?.toIntOrNull()?.let { prewarmDurationSeconds.set(it) }
+}
 
 tasks.register<RunJoularCoreAnalyzerTask>("runJoularCoreAnalyzer") {
     // Instantiates the buildSrc-provided Gradle task class which calls the analyzer's main method.
