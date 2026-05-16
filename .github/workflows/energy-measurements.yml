@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   determine-scenarios:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
     env:
@@ -51,7 +51,7 @@ jobs:
           echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
 
   build-tools:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: determine-scenarios
     outputs:
       joularcore: ${{ steps.locate.outputs.path }}
@@ -141,7 +141,7 @@ jobs:
           path: gradle-state.tgz
 
   run-scenarios:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: [ determine-scenarios, build-tools ]
     env:
       K6_TOKENS: ${{ secrets.K6_TOKENS }}
@@ -222,7 +222,7 @@ jobs:
             k6-stdout.log
 
   summarize:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: run-scenarios
     steps:
       - uses: actions/checkout@v4
@@ -261,7 +261,7 @@ jobs:
           path: build/dashboard/data
 
   publish-dashboard:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: summarize
     if: github.ref == 'refs/heads/main'
     environment:

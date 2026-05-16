@@ -15,6 +15,8 @@ const commit = args.get('--commit') ?? process.env.GITHUB_SHA ?? 'local';
 
 const METHOD_SEGMENT = '/Unit Test Scenarios/Method Tests/';
 const COMPONENT_SEGMENT = '/Unit Test Scenarios/Component Tests/';
+const referenceRoot = resolve('Measurement Data');
+let referenceIndexPromise = null;
 
 function classifyScenario(path) {
   if (path.includes(METHOD_SEGMENT)) {
@@ -91,6 +93,7 @@ async function parseJoularCore(runDir) {
   let sampleCount = 0;
   let joules = 0;
   let prevTs = null;
+  let sawNonZeroPower = false;
   for (let i = 1; i < lines.length; i += 1) {
     const cols = lines[i].split(',');
     if (cols.length < 6) {
@@ -101,11 +104,17 @@ async function parseJoularCore(runDir) {
     if (!Number.isFinite(processWatts)) {
       continue;
     }
+    if (processWatts > 0) {
+      sawNonZeroPower = true;
+    }
     totalProcessWatts += processWatts;
     sampleCount += 1;
     const delta = prevTs ? Math.max(1, ts - prevTs) : 1;
     joules += processWatts * delta;
     prevTs = ts;
+  }
+  if (!sawNonZeroPower) {
+    return null;
   }
   const meanWatts = sampleCount > 0 ? totalProcessWatts / sampleCount : 0;
   return { meanWatts, joules };
