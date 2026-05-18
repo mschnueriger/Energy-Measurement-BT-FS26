@@ -1,0 +1,291 @@
+name: energy-measurements
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      scenario_glob:
+        description: 'Optional glob (e.g., scenarios/**/owners*.js) to limit the matrix'
+        required: false
+        default: ''
+      reset_strategy:
+        description: 'Reset strategy id for shared application mode (default: noop)'
+        required: false
+        default: 'noop'
+
+permissions:
+  contents: read
+  actions: read
+  checks: write
+  statuses: write
+  issues: write
+  pull-requests: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: energy-measurements-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  determine-scenarios:
+    runs-on: self-hosted
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    env:
+      SCENARIO_GLOB: ${{ github.event.inputs.scenario_glob || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - id: matrix
+        run: |
+          EXTRA_ARGS=""
+          if [ -n "$SCENARIO_GLOB" ]; then
+            EXTRA_ARGS="--glob=$SCENARIO_GLOB"
+          fi
+          MATRIX=$(node scripts/materialize-scenario-matrix.mjs $EXTRA_ARGS)
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+
+  build-tools:
+    runs-on: self-hosted
+    needs: determine-scenarios
+    outputs:
+      joularcore: ${{ steps.locate.outputs.path }}
+      gradle_state_present: ${{ steps.archive-gradle-state.outputs.present }}
+      petclinic_jar: ${{ steps.stage-petclinic.outputs.path }}
+    env:
+      JOULARCORE_VERSION_OVERRIDE: ${{ secrets.JOULARCORE_VERSION_OVERRIDE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle.properties') }}
+      - name: Cache JoularCore sources
+        uses: actions/cache@v4
+        with:
+          path: build/tools/joularcore-src
+          key: ${{ runner.os }}-joularcore-${{ hashFiles('buildSrc/**', 'build.gradle.kts', 'settings.gradle.kts') }}
+      - name: Cache JoularCore binary
+        id: cache-joularcore
+        uses: actions/cache@v4
+        with:
+          path: build/tools/joularcore-dist
+          key: ${{ runner.os }}-joularcore-bin-${{ hashFiles('buildSrc/**', 'build.gradle.kts', 'settings.gradle.kts', 'gradle.properties') }}
+      - name: Precompile buildSrc
+        run: ./gradlew -p buildSrc build --no-daemon --console=plain
+      - name: Build JoularCore
+        if: steps.cache-joularcore.outputs.cache-hit != 'true'
+        run: ./gradlew buildJoularCore --no-daemon --console=plain
+      - name: Build Petclinic bootJar
+        run: |
+          cd spring-petclinic
+          ./gradlew bootJar --no-daemon --console=plain
+      - id: locate
+        run: |
+          JPATH=$(find "$PWD/build/tools" -type f -name 'joularcore' -perm -111 | head -n 1)
+          if [ -z "$JPATH" ]; then
+            echo "Failed to locate joularcore binary" >&2
+            exit 1
+          fi
+          DEST="$PWD/build/tools/joularcore-dist"
+          mkdir -p "$DEST"
+          if [ "$JPATH" != "$DEST/joularcore" ]; then
+            cp "$JPATH" "$DEST/joularcore"
+          else
+            echo "Using cached JoularCore binary"
+          fi
+          chmod +x "$DEST/joularcore"
+          echo "path=build/tools/joularcore-dist/joularcore" >> "$GITHUB_OUTPUT"
+      - name: Upload JoularCore binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: joularcore
+          path: build/tools/joularcore-dist
+      - name: Stage Petclinic jar
+        id: stage-petclinic
+        run: |
+          set -euo pipefail
+          SRC=$(find spring-petclinic/build/libs -maxdepth 1 -name '*.jar' | head -n 1)
+          if [ -z "$SRC" ]; then
+            echo "Unable to locate Petclinic boot jar" >&2
+            exit 1
+          fi
+          mkdir -p spring-petclinic/build/libs
+          cp "$SRC" spring-petclinic/build/libs/petclinic.jar
+          echo "path=spring-petclinic/build/libs/petclinic.jar" >> "$GITHUB_OUTPUT"
+      - name: Upload Petclinic jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: petclinic-jar
+          path: spring-petclinic/build/libs/petclinic.jar
+      - name: Archive Gradle state
+        id: archive-gradle-state
+        run: bash scripts/ci/archive-gradle-state.sh gradle-state.tgz
+      - name: Upload Gradle state
+        if: steps.archive-gradle-state.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-state
+          path: gradle-state.tgz
+
+  run-scenarios:
+    runs-on: self-hosted
+    needs: [ determine-scenarios, build-tools ]
+    env:
+      K6_TOKENS: ${{ secrets.K6_TOKENS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'gradle.properties') }}
+      - name: Download Gradle state
+        if: needs.build-tools.outputs.gradle_state_present == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: gradle-state
+          path: .
+      - name: Extract Gradle state
+        if: needs.build-tools.outputs.gradle_state_present == 'true'
+        run: bash scripts/ci/restore-gradle-state.sh gradle-state.tgz
+      - name: Download JoularCore binary
+        uses: actions/download-artifact@v4
+        with:
+          name: joularcore
+          path: build/tools
+      - name: Download Petclinic jar
+        uses: actions/download-artifact@v4
+        with:
+          name: petclinic-jar
+          path: spring-petclinic/build/libs
+      - name: Setup k6
+        uses: grafana/setup-k6-action@v1
+        with:
+          version: v0.49.0
+      - name: Persist scenario matrix
+        env:
+          SCENARIO_MATRIX: ${{ needs.determine-scenarios.outputs.matrix }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SCENARIO_MATRIX:-}" ] || [ "$SCENARIO_MATRIX" = "[]" ]; then
+            echo "No scenarios materialized; skipping."
+            exit 0
+          fi
+          mkdir -p build
+          printf '%s\n' "$SCENARIO_MATRIX" > build/scenario-matrix.json
+      - name: Run all scenarios sequentially
+        run: |
+          set -euo pipefail
+          if [ ! -s build/scenario-matrix.json ]; then
+            echo "No scenarios materialized; skipping."
+            exit 0
+          fi
+
+          rm -rf build/measurements
+
+          ./gradlew runScenarioMatrix \
+            -PscenarioMatrixFile="${{ github.workspace }}/build/scenario-matrix.json" \
+            -PjoularCoreExecutablePath="${{ github.workspace }}/build/tools/joularcore-dist/joularcore" \
+            -PappStartupTimeoutMillis=300000 \
+            -PsharedApp=true \
+            -PresetStrategy=${{ inputs.reset_strategy || 'noop' }} \
+            --console=plain
+      - name: Upload measurements batch
+        uses: actions/upload-artifact@v4
+        with:
+          name: measurements-batch
+          if-no-files-found: warn
+          path: |
+            build/measurements/**
+            metadata.json
+            k6-summary.json
+            petclinic.log
+            k6-stdout.log
+
+  summarize:
+    runs-on: self-hosted
+    needs: run-scenarios
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Download scenario artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Assemble measurement folders
+        run: |
+          mkdir -p build/measurements
+          shopt -s nullglob
+          for dir in artifacts/*; do
+            if [ -d "$dir/build/measurements" ]; then
+              rsync -a "$dir/build/measurements/" build/measurements/
+            fi
+          done
+      - name: Generate catalog
+        run: |
+          node scripts/collect-measurements.mjs --input=build/measurements --output=build/dashboard/data --commit=${{ github.sha }}
+      - name: Prepare PR measurement summary
+        if: github.event_name == 'pull_request'
+        run: node scripts/ci/pr-measurement-comment.mjs --catalog=build/dashboard/data/catalog.json --commit=${{ github.sha }} --output=pr-comment.md --limit=15
+      - name: Comment with measurement summary
+        if: github.event_name == 'pull_request'
+        uses: peter-evans/create-or-update-comment@v4
+        with:
+          issue-number: ${{ github.event.pull_request.number }}
+          body-path: pr-comment.md
+      - name: Upload dashboard data
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-data
+          path: build/dashboard/data
+
+  publish-dashboard:
+    runs-on: self-hosted
+    needs: summarize
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dashboard-data
+          path: build/dashboard/data
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dashboard deps
+        working-directory: tools/dashboard
+        run: npm ci
+      - name: Build dashboard
+        working-directory: tools/dashboard
+        run: |
+          DASHBOARD_DATA_DIR="${{ github.workspace }}/build/dashboard/data" npm run build
+      - uses: actions/configure-pages@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: tools/dashboard/dist
+      - id: deploy
+        uses: actions/deploy-pages@v4

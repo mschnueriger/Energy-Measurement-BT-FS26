@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Energy Measurements</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Energy Measurement Dashboard</h1>
+      <p id="status">Loading measurements…</p>
+      <div class="filters">
+        <label>
+          Category
+          <select id="category-filter">
+            <option value="all">All</option>
+          </select>
+        </label>
+        <label>
+          Scenario search
+          <input id="scenario-search" type="search" placeholder="owners, vets, component…" />
+        </label>
+      </div>
+    </header>
+
+    <section id="stats">
+      <article>
+        <h2>Total scenarios</h2>
+        <p id="stat-count">0</p>
+      </article>
+      <article>
+        <h2>Average mean watts</h2>
+        <p id="stat-watts">0</p>
+      </article>
+      <article>
+        <h2>Average p95 latency (ms)</h2>
+        <p id="stat-latency">0</p>
+      </article>
+    </section>
+
+    <section>
+      <table>
+        <thead>
+          <tr>
+            <th>Scenario</th>
+            <th>Category</th>
+            <th>Mean Watts</th>
+            <th>Joules</th>
+            <th>P95 (ms)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </section>
+
+    <template id="row-template">
+      <tr>
+        <td class="scenario"></td>
+        <td class="category"></td>
+        <td class="watts"></td>
+        <td class="joules"></td>
+        <td class="p95"></td>
+        <td class="status"></td>
+      </tr>
+    </template>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

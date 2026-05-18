@@ -14,6 +14,13 @@ Run examples:
 - ./gradlew buildJoularCore
 - ./gradlew runMeasuredScenario -Pscenario=scenarios/owners-list.js
 
+### Using your self-hosted runner
+
+```yaml
+# Use this YAML in your workflow file for each job
+runs-on: self-hosted
+```
+
 buildJoularCore details:
 - If `build/tools/joularcore-src/joularcore-<version>` is missing, the task attempts to download `https://github.com/joular/joularcore/archive/refs/tags/<version>.zip` and unzip it.
 - Cargo must be available via `-Pcargo.path=/path/to/cargo` or the `CARGO_PATH` environment variable or on PATH.

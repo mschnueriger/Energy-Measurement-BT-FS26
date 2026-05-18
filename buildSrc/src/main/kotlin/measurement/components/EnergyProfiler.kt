@@ -34,24 +34,36 @@ class EnergyProfiler : IEnergyProfiler {
         val logFile = File(parent, "${csvFile.nameWithoutExtension}.joular.log")
         FileUtils.ensureDir(logFile.parent ?: "/tmp")
 
+        val workspaceRoot = resolveWorkspaceRoot()
+
+        fun resolveProvidedExecutable(): File? {
+            if (joularExecutable.isBlank()) return null
+            val provided = File(joularExecutable)
+            val candidates = mutableListOf<File>()
+            if (provided.isAbsolute) {
+                candidates += provided
+            } else {
+                candidates += File(workspaceRoot, joularExecutable)
+                candidates += provided
+            }
+            return candidates.firstOrNull { it.exists() && it.isFile }
+        }
+
         // Resolve executable: prefer provided path if it exists, otherwise try to discover a built binary.
         var resolvedExec: File? = null
         try {
-            val provided = File(joularExecutable)
-            if (joularExecutable.isNotBlank() && provided.exists() && provided.isFile) {
-                resolvedExec = provided
-            } else {
+            resolvedExec = resolveProvidedExecutable()
+            if (resolvedExec == null) {
                 // Search common build output locations under ./build/tools and build/tools/joularcore-src
-                val workspace = File(".")
                 val candidates = listOf("joularcore", "joularcore.exe")
-                val found = workspace.walkTopDown()
+                val found = workspaceRoot.walkTopDown()
                     .filter { it.isFile && candidates.contains(it.name) && it.absolutePath.contains("target${File.separator}release") }
                     .firstOrNull()
                 if (found != null) {
                     resolvedExec = found
                 } else {
                     // Fallback: any candidate under build/tools
-                    val fallback = File(workspace, "build/tools").takeIf { it.exists() }?.walkTopDown()
+                    val fallback = File(workspaceRoot, "build/tools").takeIf { it.exists() }?.walkTopDown()
                         ?.filter { it.isFile && candidates.contains(it.name) }
                         ?.firstOrNull()
                     if (fallback != null) resolvedExec = fallback
@@ -103,5 +115,23 @@ class EnergyProfiler : IEnergyProfiler {
         } finally {
             process = null
         }
+    }
+}
+
+private fun resolveWorkspaceRoot(): File {
+    val envCandidates = listOf("GITHUB_WORKSPACE", "RUNNER_WORKSPACE", "WORKSPACE")
+    envCandidates.forEach { key ->
+        val value = System.getenv(key)
+        if (!value.isNullOrBlank()) {
+            val candidate = File(value)
+            if (candidate.exists()) {
+                return candidate
+            }
+        }
+    }
+    return try {
+        File(".").canonicalFile
+    } catch (_: Exception) {
+        File(".").absoluteFile
     }
 }
