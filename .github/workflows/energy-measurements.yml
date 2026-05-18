@@ -245,15 +245,74 @@ jobs:
       - name: Generate catalog
         run: |
           node scripts/collect-measurements.mjs --input=build/measurements --output=build/dashboard/data --commit=${{ github.sha }}
+      - name: Locate latest main baseline
+        if: github.event_name == 'pull_request'
+        id: locate-baseline
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const response = await github.rest.actions.listWorkflowRuns({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'energy-measurements.yml',
+              branch: 'main',
+              status: 'success',
+              per_page: 1
+            });
+            const run = response.data.workflow_runs?.[0];
+            if (!run) {
+              core.warning('No successful main branch baseline run found. Comparator will fall back to empty baseline.');
+              core.setOutput('run_id', '');
+            } else {
+              core.info(`Using baseline run ${run.id} (${run.head_sha})`);
+              core.setOutput('run_id', String(run.id));
+            }
+      - name: Download baseline dashboard data
+        if: github.event_name == 'pull_request' && steps.locate-baseline.outputs.run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: dashboard-data
+          run-id: ${{ steps.locate-baseline.outputs.run_id }}
+          path: baseline-data
+      - name: Prepare baseline catalog
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          mkdir -p build/baseline
+          if [ -f baseline-data/build/dashboard/data/catalog.json ]; then
+            cp baseline-data/build/dashboard/data/catalog.json build/baseline/catalog.json
+          else
+            echo '[]' > build/baseline/catalog.json
+          fi
+      - name: Compare energy vs baseline
+        if: github.event_name == 'pull_request'
+        run: |
+          node scripts/ci/compare-energy-baseline.mjs \
+            --current=build/dashboard/data/catalog.json \
+            --baseline=build/baseline/catalog.json \
+            --thresholds=energy-thresholds.json \
+            --output-json=build/dashboard/data/energy-diff.json \
+            --output-md=build/dashboard/data/energy-diff.md
       - name: Prepare PR measurement summary
         if: github.event_name == 'pull_request'
         run: node scripts/ci/pr-measurement-comment.mjs --catalog=build/dashboard/data/catalog.json --commit=${{ github.sha }} --output=pr-comment.md --limit=15
+      - name: Attach energy diff to PR comment
+        if: github.event_name == 'pull_request'
+        run: |
+          if [ -f build/dashboard/data/energy-diff.md ]; then
+            printf '\n\n%s\n' "$(cat build/dashboard/data/energy-diff.md)" >> pr-comment.md
+          fi
       - name: Comment with measurement summary
         if: github.event_name == 'pull_request'
         uses: peter-evans/create-or-update-comment@v4
         with:
           issue-number: ${{ github.event.pull_request.number }}
           body-path: pr-comment.md
+      - name: Enforce energy thresholds
+        if: github.event_name == 'pull_request'
+        run: |
+          node -e "const fs = require('fs'); const diff = fs.existsSync('build/dashboard/data/energy-diff.json') ? JSON.parse(fs.readFileSync('build/dashboard/data/energy-diff.json', 'utf8')) : []; const failing = diff.filter(entry => entry.status === 'fail'); if (failing.length) { console.error('Energy regressions detected:\n' + failing.map(e => `${e.scenario} -> ${e.reason}`).join('\n')); process.exit(1); }"
       - name: Upload dashboard data
         uses: actions/upload-artifact@v4
         with:
