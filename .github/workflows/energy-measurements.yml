@@ -324,7 +324,17 @@ jobs:
       - name: Enforce energy thresholds
         if: github.event_name == 'pull_request'
         run: |
-          node -e "const fs = require('fs'); const diff = fs.existsSync('build/dashboard/data/energy-diff.json') ? JSON.parse(fs.readFileSync('build/dashboard/data/energy-diff.json', 'utf8')) : []; const failing = diff.filter(entry => entry.status === 'fail'); if (failing.length) { console.error('Energy regressions detected:\n' + failing.map(e => `${e.scenario} -> ${e.reason}`).join('\n')); process.exit(1); }"
+          node <<'NODE'
+          const fs = require('fs');
+          const path = 'build/dashboard/data/energy-diff.json';
+          const diff = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, 'utf8')) : [];
+          const failing = diff.filter(entry => entry.status === 'fail');
+          if (failing.length) {
+            const details = failing.map(entry => `${entry.scenario} -> ${entry.reason || 'regression'}`).join('\n');
+            console.error('Energy regressions detected:\n' + details);
+            process.exit(1);
+          }
+          NODE
       - name: Upload dashboard data
         uses: actions/upload-artifact@v4
         with:
