@@ -22,6 +22,6 @@ interface IEnergyProfiler {
 }
 
 interface ILoadGenerator {
-    fun prewarmScenario(scenarioFile: File, targetPort: Int, stdoutLog: File, durationSeconds: Int = 20, iterations: Int? = null)
+    fun prewarmScenario(scenarioFile: File, targetPort: Int, stdoutLog: File, iterations: Int)
     fun runScenario(scenarioFile: File, targetPort: Int, summaryFile: File, stdoutLog: File, iterations: Int? = null)
 }

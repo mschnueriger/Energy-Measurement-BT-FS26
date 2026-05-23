@@ -4,6 +4,7 @@ import org.json.JSONObject;
 import org.apache.commons.math3.stat.descriptive.moment.Variance;
 import java.io.*;
 import java.nio.file.*;
+import java.nio.file.StandardCopyOption;
 import java.util.*;
 
 public class JoularCoreAnalyzer {
@@ -46,15 +47,26 @@ public class JoularCoreAnalyzer {
             }
         }
 
-        // Write results to Test Data directory
-        Path projectDir = rootDir.toAbsolutePath().getParent().getParent().getParent();
+        // Determine the project directory by walking up until we find the build/ folder
+        Path current = rootDir.toAbsolutePath();
+        Path buildDir = null;
+        while (current != null) {
+            Path fileName = current.getFileName();
+            if (fileName != null && fileName.toString().equals("build")) {
+                buildDir = current;
+                break;
+            }
+            current = current.getParent();
+        }
+        Path projectDir = buildDir != null ? buildDir.getParent() : rootDir.toAbsolutePath();
         Path outputDir = projectDir.resolve("Measurement Data").resolve("Analysis");
+        Files.createDirectories(outputDir);
         Path outputFileRunAnalysis = outputDir.resolve("analysis-results-" + rootDir.getName(rootDir.getNameCount() - 1).toString().replace(" ", "_") + ".csv");
         Path outputFileStatisticsAnalysis = outputDir.resolve("statistics-analysis-" + rootDir.getName(rootDir.getNameCount() - 1).toString().replace(" ", "_") + ".csv");
-
+ 
         // Write run analysis CSV
         try (BufferedWriter writer = Files.newBufferedWriter(outputFileRunAnalysis)) {
-            writer.write(CSV_HEADER);
+writer.write(CSV_HEADER);
             writer.newLine();
 
             for (RunMetrics m : allMetrics) {
@@ -72,13 +84,23 @@ public class JoularCoreAnalyzer {
             writer.newLine();
             writer.write(statsResult.toCsvRow());
         }
-
+ 
+        Path sweepDir = rootDir.getParent();
+        if (sweepDir != null) {
+            Path sweepAnalysisDir = sweepDir.resolve("analysis");
+            Files.createDirectories(sweepAnalysisDir);
+            Files.copy(outputFileRunAnalysis, sweepAnalysisDir.resolve(outputFileRunAnalysis.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(outputFileStatisticsAnalysis, sweepAnalysisDir.resolve(outputFileStatisticsAnalysis.getFileName()), StandardCopyOption.REPLACE_EXISTING);
+        }
+ 
         System.out.println("Analysis complete. Results written to: " + outputFileRunAnalysis.toAbsolutePath());
         System.out.println("Statistics analysis written to: " + outputFileStatisticsAnalysis.toAbsolutePath());
+        if (sweepDir != null) {
+            System.out.println("Sweep-local copies written to: " + sweepDir.resolve("analysis").toAbsolutePath());
+        }
         System.out.println("Total Measurements analyzed: " + allMetrics.size());
     }
-
-    /**
+/**
      * Analyzes a single joularcore.csv file and extracts run metrics.
      */
     static RunMetrics analyzeFiles(Path csvFile, Path k6SummaryFile) {

@@ -103,19 +103,20 @@ class MeasurementRunner(
             appRunner.setDiscoveredPid(appPid)
 
             // Pre-warm once
-            try {
-                val prewarmLog = File(scenarioDir, "k6-prewarm-stdout.log")
-                FileUtils.ensureDir(prewarmLog.parent ?: scenarioDir.absolutePath)
-                val prewarmGen: ILoadGenerator = loadGeneratorFactory()
-                prewarmGen.prewarmScenario(
-                    config.scenarioFile,
-                    config.appPort,
-                    prewarmLog,
-                    durationSeconds = config.prewarmDurationSeconds,
-                    iterations = config.prewarmIterations
-                )
-            } catch (_: Exception) {
-                // do not fail; continue with repetitions but record prewarm note per-run later if needed
+            config.prewarmIterations?.takeIf { it > 0 }?.let { prewarmIters ->
+                try {
+                    val prewarmLog = File(scenarioDir, "k6-prewarm-stdout.log")
+                    FileUtils.ensureDir(prewarmLog.parent ?: scenarioDir.absolutePath)
+                    val prewarmGen: ILoadGenerator = loadGeneratorFactory()
+                    prewarmGen.prewarmScenario(
+                        config.scenarioFile,
+                        config.appPort,
+                        prewarmLog,
+                        prewarmIters
+                    )
+                } catch (_: Exception) {
+                    // do not fail; continue with repetitions but record prewarm note per-run later if needed
+                }
             }
 
             // Run the repetitions; for each repetition start JoularCore, run k6, then stop JoularCore

@@ -24,19 +24,21 @@ class LoadGenerator : ILoadGenerator {
      */
     /**
      * Run a short prewarm of the scenario to populate caches / JIT.
-     *
-     * @param durationSeconds duration of the prewarm run in seconds
      */
-    override fun prewarmScenario(scenarioFile: File, targetPort: Int, stdoutLog: File, durationSeconds: Int, iterations: Int?) {
+    override fun prewarmScenario(scenarioFile: File, targetPort: Int, stdoutLog: File, iterations: Int) {
         FileUtils.ensureDir((stdoutLog.parentFile ?: File("/tmp")).absolutePath)
         val logFile = stdoutLog
         FileUtils.ensureDir(logFile.parent ?: "/tmp")
 
-        val cmd = if (iterations != null && iterations > 0) {
-            listOf("k6", "run", "--iterations", iterations.toString(), "--summary-export", "/dev/null", scenarioFile.absolutePath)
-        } else {
-            listOf("k6", "run", "-d", "${durationSeconds}s", "--summary-export", "/dev/null", scenarioFile.absolutePath)
-        }
+        val cmd = listOf(
+            "k6",
+            "run",
+            "--iterations",
+            iterations.toString(),
+            "--summary-export",
+            "/dev/null",
+            scenarioFile.absolutePath
+        )
 
         val pb = ProcessBuilder(cmd)
             .redirectOutput(ProcessBuilder.Redirect.appendTo(logFile))

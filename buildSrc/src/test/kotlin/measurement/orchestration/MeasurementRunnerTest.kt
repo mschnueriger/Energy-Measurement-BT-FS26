@@ -63,11 +63,11 @@ class MeasurementRunnerTest {
     private class FakeLoadGenerator : ILoadGenerator {
         var prewarmCalled = 0
         var runCalled = 0
-        var lastPrewarmDurationSeconds: Int? = null
+        var lastPrewarmIterations: Int? = null
 
-        override fun prewarmScenario(scenarioFile: File, targetPort: Int, stdoutLog: File, durationSeconds: Int, iterations: Int?) {
+        override fun prewarmScenario(scenarioFile: File, targetPort: Int, stdoutLog: File, iterations: Int) {
             prewarmCalled++
-            lastPrewarmDurationSeconds = durationSeconds
+            lastPrewarmIterations = iterations
             stdoutLog.parentFile?.mkdirs()
             stdoutLog.writeText("prewarm")
         }
@@ -102,7 +102,6 @@ class MeasurementRunnerTest {
             resultsRootDir = resultsRoot,
             iterations = 1,
             prewarmIterations = 1,
-            prewarmDurationSeconds = 1,
             testRepetitions = repetitions
         )
 
@@ -139,7 +138,7 @@ class MeasurementRunnerTest {
         // Orchestrator expectations
         assertEquals(1, appFake.startCalled, "Application should be started once per scenario batch")
         assertEquals(1, loadFake.prewarmCalled, "Prewarm should be called once")
-        assertEquals(1, loadFake.lastPrewarmDurationSeconds, "Prewarm duration should be shortened for tests")
+        assertEquals(1, loadFake.lastPrewarmIterations, "Prewarm iterations should match test override")
         assertEquals(repetitions, loadFake.runCalled, "Load generator should run once per repetition")
         assertEquals(repetitions, profilerFake.startCount, "Profiler should be started once per repetition")
         assertEquals(repetitions, profilerFake.stopCount, "Profiler should be stopped once per repetition")
@@ -167,7 +166,6 @@ class MeasurementRunnerTest {
             resultsRootDir = resultsRoot,
             iterations = iterations,
             prewarmIterations = 1,
-            prewarmDurationSeconds = 1,
             testRepetitions = repetitions
         )
 
@@ -218,4 +216,3 @@ class MeasurementRunnerTest {
         }
     }
 }
-
