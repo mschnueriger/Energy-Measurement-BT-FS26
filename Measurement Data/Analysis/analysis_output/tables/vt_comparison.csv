@@ -1,0 +1,4 @@
+java_version,virtual_threading,vt_configuration,Avg Process Power (W)_mean,Avg Process Power (W)_std,Avg Process Power (W)_count,Avg CPU Usage (%)_mean,Avg CPU Usage (%)_std,Avg Total Power (W)_mean,Avg Total Power (W)_std,Avg Iteration Duration (s)_mean,Avg Iteration Duration (s)_std
+Java 21,Off,Java 21 - VT Off,0.926,0.0743,4,16.5238,1.6103,12.2273,1.4776,1104.0858,11.5859
+Java 21,On,Java 21 - VT On,1.2842,0.0776,4,22.4945,4.5448,11.6351,4.8013,1198.2713,80.109
+Java 26,On,Java 26 - VT On,1.0762,0.097,4,13.8131,5.6415,8.2502,1.2884,1116.0354,49.1577

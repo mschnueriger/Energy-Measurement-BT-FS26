@@ -1,0 +1,11 @@
+manifest_id,test_purpose,java_version,virtual_threading,Avg Process Power (W)_mean,Avg Process Power (W)_std,Avg CPU Usage (%)_mean,Avg CPU Usage (%)_std,Avg Total Power (W)_mean,Avg Total Power (W)_std,Avg Iteration Duration (s)_mean,Avg Iteration Duration (s)_std,Original Variance (avgProcessPower)_mean,Cleaned Variance (avgProcessPower)_mean,Outliers Removed_sum
+java21_1,Java Version Comparison,Java 21,Off,1.0203,0.1257,17.6299,5.1344,6.2922,1.4262,1215.9749,57.342,0.0233,0.021,1
+java25_1,Java Version Comparison,Java 25,Off,0.9486,0.1096,15.3017,7.4416,8.4197,2.3836,1147.2395,53.7331,0.0281,0.0188,3
+java26_1,Java Version Comparison,Java 26,Off,0.8415,0.0991,13.1549,2.3499,7.3805,1.6272,1117.4999,34.7473,0.0163,0.0122,4
+n20_i20_p10_stats,Standard Configuration,Java 21,Off,0.5814,0.3694,12.9083,3.0,5.5527,2.602,1137.2394,127.9861,0.0106,0.0076,13
+rep_large,Repetition Stability,Java 21,Off,1.4544,0.1585,17.1326,0.4684,7.3476,0.8203,1269.6394,16.7086,0.0421,0.0397,2
+rep_medium,Repetition Stability,Java 21,Off,0.5819,0.0134,7.7733,0.2995,4.2754,0.203,1069.9309,0.1396,0.0082,0.0073,1
+rep_small,Repetition Stability,Java 21,Off,0.4152,0.0549,12.7981,2.8369,7.6157,2.0186,1052.3773,12.7268,0.0085,0.0085,0
+vt_off_j21,Virtual Threading Comparison,Java 21,Off,0.926,0.0743,16.5238,1.6103,12.2273,1.4776,1104.0858,11.5859,0.0229,0.0146,3
+vt_on_j21,Virtual Threading Comparison,Java 21,On,1.2842,0.0776,22.4945,4.5448,11.6351,4.8013,1198.2713,80.109,0.0234,0.0108,5
+vt_on_j26,Virtual Threading Comparison,Java 26,On,1.0762,0.097,13.8131,5.6415,8.2502,1.2884,1116.0354,49.1577,0.0155,0.0107,3

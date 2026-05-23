@@ -1,0 +1,4 @@
+java_version,Avg Process Power (W)_mean,Avg Process Power (W)_std,Avg Process Power (W)_count,Avg CPU Usage (%)_mean,Avg CPU Usage (%)_std,Avg Total Power (W)_mean,Avg Total Power (W)_std,Avg Iteration Duration (s)_mean,Avg Iteration Duration (s)_std
+Java 21,1.0203,0.1257,4,17.6299,5.1344,6.2922,1.4262,1215.9749,57.342
+Java 25,0.9486,0.1096,4,15.3017,7.4416,8.4197,2.3836,1147.2395,53.7331
+Java 26,0.8415,0.0991,4,13.1549,2.3499,7.3805,1.6272,1117.4999,34.7473
