@@ -1,4 +1,0 @@
-test_size,repetitions,Avg Process Power (W)_mean,Avg Process Power (W)_std,Avg Process Power (W)_cv_percent,Avg Total Power (W)_mean,Avg Total Power (W)_std,Avg Total Power (W)_cv_percent,Avg Iteration Duration (s)_mean,Avg Iteration Duration (s)_std,Avg Iteration Duration (s)_cv_percent
-REP_LARGE,4,1.4544,0.1585,10.9001,7.3476,0.8203,11.1635,1269.6394,16.7086,1.316
-REP_MEDIUM,4,0.5819,0.0134,2.3013,4.2754,0.203,4.7479,1069.9309,0.1396,0.013
-REP_SMALL,4,0.4152,0.0549,13.222,7.6157,2.0186,26.506,1052.3773,12.7268,1.2093
