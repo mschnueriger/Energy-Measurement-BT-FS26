@@ -1,4 +1,4 @@
-Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (s), Avg Request Waiting Time (ms), Avg Request Duration, Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
+Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (ms), Avg Request Waiting Time (ms), Avg Request Duration (ms), Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
 sequence-complete-petclinic-9_n20_i20__24-05-2026-18-25-28-1,20,2.69,34.77,7.6,1526.35091,54.57853888888887,57.93897444444441,1.6789999999999996,38.2365,7.617000000000002,22.04279900223184
 sequence-complete-petclinic-9_n20_i20__24-05-2026-18-25-59-2,20,2.03,27.1,6.41,1510.42026,53.02980333333337,56.033180000000044,1.437,39.2335,7.809,18.401844026123705
 sequence-complete-petclinic-9_n20_i20__24-05-2026-18-26-31-3,20,1.98,19.53,4.41,1478.2480850000002,48.157247222222246,52.48097111111111,1.508,32.337999999999994,6.9625,21.6588868940754

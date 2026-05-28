@@ -1,4 +1,4 @@
-Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (s), Avg Request Waiting Time (ms), Avg Request Duration, Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
+Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (ms), Avg Request Waiting Time (ms), Avg Request Duration (ms), Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
 component-owner-flow-5_n20_i20__15-05-2026-17-30-40-1,20,3.44,7.0,5.9,1105.524225,20.372545,20.867622,1.1269999999999998,7.577,5.2765,21.358855301809907
 component-owner-flow-5_n20_i20__15-05-2026-17-31-02-2,20,2.56,6.46,5.64,1103.0222050000002,19.723717,20.244985999999997,1.2215,6.165999999999999,5.0504999999999995,24.18572418572419
 component-owner-flow-5_n20_i20__15-05-2026-17-31-25-3,20,1.21,4.69,4.84,1095.4131699999998,18.328819999999997,18.847953999999998,0.6295,9.48,5.0280000000000005,12.519888623707237

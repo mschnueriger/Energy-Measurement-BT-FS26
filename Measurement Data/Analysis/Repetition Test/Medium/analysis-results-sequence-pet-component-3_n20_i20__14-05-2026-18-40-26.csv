@@ -1,4 +1,4 @@
-Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (s), Avg Request Waiting Time (ms), Avg Request Duration, Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
+Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (ms), Avg Request Waiting Time (ms), Avg Request Duration (ms), Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
 sequence-pet-component-3_n20_i20__14-05-2026-18-40-48-1,20,1.64,7.62,5.34,1078.806345,25.097979999999996,25.692411666666672,0.7265,10.4355,4.341,16.73577516701221
 sequence-pet-component-3_n20_i20__14-05-2026-18-41-10-2,20,2.22,5.66,4.03,1075.2722600000002,23.968460000000004,24.698140000000002,0.6985,8.54,4.0935,17.063637474044217
 sequence-pet-component-3_n20_i20__14-05-2026-18-41-31-3,20,1.9,7.77,5.84,1068.873795,22.093103333333342,22.549046666666676,0.732,6.2330000000000005,4.267,17.154909772674007

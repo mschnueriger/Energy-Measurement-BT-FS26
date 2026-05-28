@@ -9,9 +9,9 @@ import java.util.*;
 
 public class JoularCoreAnalyzer {
 
-    private static final String CSV_HEADER = "Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (s), Avg Request Waiting Time (ms), Avg Request Duration, Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)";
+    private static final String CSV_HEADER = "Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (ms), Avg Request Waiting Time (ms), Avg Request Duration (ms), Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)";
 
-    private static final String STATISTICS_CSV_HEADER = "Original Variance (avgProcessPower), Outliers Removed, Cleaned Variance (avgProcessPower), Avg Max Process Power (W), Avg CPU Usage at Max Process (%), Avg Total Power at Max Process (W), Avg Iteration Duration (s), Avg Request Waiting Time (ms), Avg Request Duration (ms), Avg Process Power (W), Avg CPU Usage (%), Avg Total Power (W), Avg Process Power (% of Total)";
+    private static final String STATISTICS_CSV_HEADER = "Original Variance (avgProcessPower), Outliers Removed, Cleaned Variance (avgProcessPower), Avg Max Process Power (W), Avg CPU Usage at Max Process (%), Avg Total Power at Max Process (W), Avg Iteration Duration (ms), Avg Request Waiting Time (ms), Avg Request Duration (ms), Avg Process Power (W), Avg CPU Usage (%), Avg Total Power (W), Avg Process Power (% of Total)";
 
     public static void main(String[] args) throws Exception {
         // Keep a sensible default but allow an override passed as the first argument.

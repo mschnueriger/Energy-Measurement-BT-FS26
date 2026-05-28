@@ -1,4 +1,4 @@
-Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (s), Avg Request Waiting Time (ms), Avg Request Duration, Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
+Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (ms), Avg Request Waiting Time (ms), Avg Request Duration (ms), Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
 sequence-visit-component-2_n20_i15__24-05-2026-15-46-16-19,15,11.59,0.05,11.59,1006.4977859333334,2.884879166666667,2.9268243,3.288,0.10000000000000002,11.066666666666666,29.710843373493972
 sequence-visit-component-2_n20_i15__24-05-2026-15-46-31-20,15,10.65,0.05,10.65,1006.8331761999999,2.894354300000001,3.064907733333334,3.7479999999999998,0.10333333333333336,11.392000000000001,32.9002808988764
 sequence-visit-component-2_n20_i15__24-05-2026-15-43-43-9,15,12.64,0.1,12.64,1007.4709443333336,3.304212833333333,3.3704089333333327,3.5253333333333337,0.11333333333333331,11.340666666666664,31.0857680324496

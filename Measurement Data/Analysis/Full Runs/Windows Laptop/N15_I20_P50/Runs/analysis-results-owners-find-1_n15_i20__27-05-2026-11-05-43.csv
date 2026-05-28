@@ -1,4 +1,4 @@
-Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (s), Avg Request Waiting Time (ms), Avg Request Duration, Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
+Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (ms), Avg Request Waiting Time (ms), Avg Request Duration (ms), Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
 owners-find-1_n15_i20__27-05-2026-11-07-09-1,20,0.39,14.84,4.22,1103.717255,99.84177500000001,101.47904500000001,0.18700000000000003,36.555,5.917499999999999,3.160118293198142
 owners-find-1_n15_i20__27-05-2026-11-07-32-2,20,0.38,31.84,5.15,1089.29983,82.8333,86.834305,0.21550000000000002,32.35249999999999,5.342,4.034069636840135
 owners-find-1_n15_i20__27-05-2026-11-07-54-3,20,0.24,15.82,3.97,1085.002715,78.274325,81.867785,0.15450000000000003,32.03849999999999,5.047,3.061224489795919

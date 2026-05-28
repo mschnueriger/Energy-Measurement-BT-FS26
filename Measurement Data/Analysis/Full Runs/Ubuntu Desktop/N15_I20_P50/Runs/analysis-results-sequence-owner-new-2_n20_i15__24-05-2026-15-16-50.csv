@@ -1,4 +1,4 @@
-Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (s), Avg Request Waiting Time (ms), Avg Request Duration, Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
+Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (ms), Avg Request Waiting Time (ms), Avg Request Duration (ms), Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
 sequence-owner-new-2_n20_i15__24-05-2026-15-20-00-10,15,17.16,0.05,17.16,1006.1128729333334,2.6841010666666674,2.7402591999999992,5.26,0.0966666666666667,12.223333333333333,43.03245159530952
 sequence-owner-new-2_n20_i15__24-05-2026-15-22-33-20,15,20.62,0.05,10.31,1005.9386322666667,2.5884705,2.6301851333333337,4.097333333333333,0.09000000000000002,11.390666666666666,35.97097038511062
 sequence-owner-new-2_n20_i15__24-05-2026-15-21-47-17,15,10.49,0.05,10.49,1006.0182102,2.5626413000000006,2.6175414,3.0326666666666666,0.09333333333333334,11.648666666666667,26.034453156298287

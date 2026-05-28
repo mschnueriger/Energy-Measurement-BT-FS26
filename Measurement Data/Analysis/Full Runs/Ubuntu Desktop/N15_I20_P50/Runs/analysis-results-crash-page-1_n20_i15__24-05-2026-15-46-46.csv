@@ -1,4 +1,4 @@
-Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (s), Avg Request Waiting Time (ms), Avg Request Duration, Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
+Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (ms), Avg Request Waiting Time (ms), Avg Request Duration (ms), Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
 crash-page-1_n20_i15__24-05-2026-15-52-13-19,15,12.68,0.05,12.68,1002.3850276666668,1.264300533333333,1.3658229333333334,1.1866666666666668,0.08000000000000003,11.670666666666667,10.167942419741802
 crash-page-1_n20_i15__24-05-2026-15-51-42-17,15,11.02,0.05,11.02,1002.2207489333334,1.2670393333333332,1.3698810000000001,2.151333333333333,0.09000000000000002,10.982000000000001,19.58963151824197
 crash-page-1_n20_i15__24-05-2026-15-50-41-13,15,11.46,0.05,11.46,1002.4040246,1.4540772,1.5700208000000002,2.1580000000000004,0.06666666666666668,10.596,20.36617591543979

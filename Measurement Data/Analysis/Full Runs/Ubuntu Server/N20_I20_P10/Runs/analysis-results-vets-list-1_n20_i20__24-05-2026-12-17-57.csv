@@ -1,4 +1,4 @@
-Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (s), Avg Request Waiting Time (ms), Avg Request Duration, Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
+Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (ms), Avg Request Waiting Time (ms), Avg Request Duration (ms), Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)
 vets-list-1_n20_i20__24-05-2026-12-19-12-4,20,1.4,0.5,5.6,1005.4681422000001,3.9524288499999995,4.61791245,0.5455,2.3900000000000006,6.639,8.216598885374303
 vets-list-1_n20_i20__24-05-2026-12-23-36-17,20,1.12,0.63,5.59,1003.6215613000002,2.4017274,2.79476085,0.2695,2.626,6.900000000000001,3.905797101449275
 vets-list-1_n20_i20__24-05-2026-12-21-14-10,20,1.12,0.63,5.6,1004.8126792,3.37091935,3.9554336,0.39649999999999996,2.8145000000000007,7.091500000000001,5.591200733272226
