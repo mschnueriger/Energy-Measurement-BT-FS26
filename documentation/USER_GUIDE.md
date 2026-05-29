@@ -100,4 +100,21 @@ build/measurements/
 | Petclinic fails to start | Inspect `petclinic.log`, free the desired port, and rerun. The orchestrator still writes `metadata.json` with the captured failure reason. |
 | No metadata generated | Ensure `-PresultsRootDir` is writable and that the Gradle task completed without fatal errors. |
 
+## Local toolchain overrides
+
+- Copy [`gradle-local.properties.example`](gradle-local.properties.example:1) to `gradle-local.properties` (ignored via [`.gitignore`](.gitignore:1)). Add `org.gradle.java.home` and `cargo.path` entries that point to your workstation’s JDK and cargo binaries. The wrapper sources this file before the shared [`gradle.properties`](gradle.properties:1), so contributors keep their preferred toolchains locally while CI continues using the portable defaults checked into the repo.
+
+## Local toolchain overrides
+
+- [`gradle-local.properties`](gradle-local.properties:1) is pre-populated with this machine’s Corretto 21 and Cargo locations; adjust as needed or copy [`gradle-local.properties.example`](gradle-local.properties.example:1) to bootstrap different paths on another box. Source [`scripts/gradle-local.sh`](scripts/gradle-local.sh:1) (for example `source scripts/gradle-local.sh && ./gradlew test`) to export those overrides into your shell before running Gradle. CI continues using the portable defaults in [`gradle.properties`](gradle.properties:1).
+
+## GitHub automation prerequisites
+
+The dashboard workflow in [`.github/workflows/energy-measurements.yml`](.github/workflows/energy-measurements.yml:1) runs automatically on push / PR, but the repository must be prepared once so other operators receive artifacts:
+
+1. **Enable GitHub Pages for Actions deployments**: navigate to *Settings → Pages*, choose “GitHub Actions” as the source, and save. Without this, the `actions/deploy-pages@v4` step in the `publish-dashboard` job cannot publish the static bundle generated from [`tools/dashboard`](tools/dashboard/package.json:1).
+2. **Provision optional secrets**: add `JOULARCORE_VERSION_OVERRIDE` when you need to pin a custom JoularCore archive and `K6_TOKENS` if k6 cloud endpoints require authentication. The workflow references these through environment variables so unset secrets simply fall back to defaults.
+3. **Confirm repository permissions**: leave the default `Read` contents permission for GitHub Actions and ensure Pages is permitted for the organization (private repositories may need an administrator to enable Pages globally). Without these permissions the workflow will fail before the measurement stages execute.
+4. **Run ad-hoc measurement rehearsals**: the workflow exposes a `workflow_dispatch` trigger with an optional `scenario_glob` input (e.g., `scenarios/**/owners*.js`). From the Actions tab select **energy-measurements → Run workflow**, pick the branch you want to validate, provide a glob if you want to limit coverage, and start the run. Non-main branches will automatically skip the Pages deployment because [`publish-dashboard`](.github/workflows/energy-measurements.yml:155) is gated to `refs/heads/main`.
+
 For deeper architectural insights, continue with [ARCHITECTURE.md](documentation/ARCHITECTURE.md:1).

@@ -1,6 +1,7 @@
 import org.gradle.api.Task
 import tasks.BuildJoularCoreTask
 import tasks.RunMeasuredScenarioTask
+import tasks.RunScenarioMatrixTask
 import tasks.RunJoularCoreAnalyzerTask
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -16,7 +17,12 @@ repositories {
 }
 
 // Avoid name collision inside the task registration lambda by using a different local name
-val joularCoreExecutablePathProvider = providers.gradleProperty("joularcore.path")
+val explicitJoularCorePath = providers.gradleProperty("joularcore.path")
+    .orElse(providers.gradleProperty("joularCoreExecutablePath"))
+
+val shouldBuildJoularCore = !explicitJoularCorePath.isPresent
+
+val joularCoreExecutablePathProvider = explicitJoularCorePath
     .orElse(layout.buildDirectory.file("tools/joularcore").map { it.asFile.absolutePath })
 
 tasks.register<BuildJoularCoreTask>("buildJoularCore") {
@@ -24,7 +30,9 @@ tasks.register<BuildJoularCoreTask>("buildJoularCore") {
 }
 
 val baseRunMeasuredScenarioTask = tasks.register<RunMeasuredScenarioTask>("runMeasuredScenario") {
-    dependsOn("buildJoularCore")
+    if (shouldBuildJoularCore) {
+            dependsOn("buildJoularCore")
+        }
     group = "Energy Measurement"
     petclinicDir.set(layout.projectDirectory.dir("spring-petclinic"))
     scenarioFile.set(layout.projectDirectory.file(providers.gradleProperty("scenario").get()))
@@ -35,6 +43,24 @@ val baseRunMeasuredScenarioTask = tasks.register<RunMeasuredScenarioTask>("runMe
     project.findProperty("iterations")?.toString()?.toIntOrNull()?.let { iterations.set(it) }
     project.findProperty("prewarmIterations")?.toString()?.toIntOrNull()?.let { prewarmIterations.set(it) }
     project.findProperty("testRepetitions")?.toString()?.toIntOrNull()?.let { testRepetitions.set(it) }
+}
+
+tasks.register<RunScenarioMatrixTask>("runScenarioMatrix") {
+    if (shouldBuildJoularCore) {
+        dependsOn("buildJoularCore")
+    }
+    group = "Energy Measurement"
+    description = "Run every scenario described in a JSON matrix (one Gradle invocation)."
+    scenarioMatrixFile.set(layout.projectDirectory.file(providers.gradleProperty("scenarioMatrixFile").get()))
+    petclinicDir.set(layout.projectDirectory.dir("spring-petclinic"))
+    resultsRootDir.set(layout.buildDirectory.dir("measurements"))
+    joularCoreExecutablePath.set(joularCoreExecutablePathProvider)
+    project.findProperty("scenarioBasePort")?.toString()?.toIntOrNull()?.let { scenarioBasePort.set(it) }
+    project.findProperty("appStartupTimeoutMillis")?.toString()?.toLongOrNull()?.let { appStartupTimeoutMillis.set(it) }
+    project.findProperty("prewarmIterations")?.toString()?.toIntOrNull()?.let { prewarmIterations.set(it) }
+    project.findProperty("prewarmDurationSeconds")?.toString()?.toIntOrNull()?.let { prewarmDurationSeconds.set(it) }
+    project.findProperty("sharedApp")?.toString()?.toBooleanStrictOrNull()?.let { sharedApplication.set(it) }
+    project.findProperty("resetStrategy")?.toString()?.let { resetStrategyId.set(it) }
 }
 
 tasks.register<RunJoularCoreAnalyzerTask>("runJoularCoreAnalyzer") {
@@ -98,7 +124,9 @@ scenarioFiles.forEach { scFile ->
     val groupName = if (groupSuffix.isEmpty()) "Energy Measurement" else "Energy Measurement." + groupSuffix
 
     val provider = tasks.register<RunMeasuredScenarioTask>(fileTaskName) {
-        dependsOn("buildJoularCore")
+        if (shouldBuildJoularCore) {
+            dependsOn("buildJoularCore")
+        }
         // Group places the task under e.g. "Energy Measurement/unit_test_scenarios/component_tests"
         group = groupName
         description = "Run scenario $relPath"

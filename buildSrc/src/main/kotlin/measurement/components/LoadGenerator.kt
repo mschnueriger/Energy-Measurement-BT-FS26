@@ -43,6 +43,7 @@ class LoadGenerator : ILoadGenerator {
         val pb = ProcessBuilder(cmd)
             .redirectOutput(ProcessBuilder.Redirect.appendTo(logFile))
             .redirectErrorStream(true)
+            .withBaseUrlEnv(targetPort)
 
         val process = try {
             pb.start()
@@ -76,6 +77,7 @@ class LoadGenerator : ILoadGenerator {
         val pb = ProcessBuilder(cmd)
             .redirectOutput(ProcessBuilder.Redirect.appendTo(logFile))
             .redirectErrorStream(true)
+            .withBaseUrlEnv(targetPort)
         val process = pb.start()
 
         val exit = try {
@@ -89,4 +91,9 @@ class LoadGenerator : ILoadGenerator {
             println("k6 exited with code $exit (scenario=${scenarioFile.absolutePath})")
         }
     }
+}
+
+private fun ProcessBuilder.withBaseUrlEnv(targetPort: Int): ProcessBuilder {
+    this.environment()["BASE_URL"] = "http://localhost:$targetPort"
+    return this
 }
