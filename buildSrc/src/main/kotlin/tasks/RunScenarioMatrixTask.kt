@@ -87,7 +87,6 @@ abstract class RunScenarioMatrixTask : DefaultTask() {
                 appStartupTimeoutMillis = startupTimeout,
                 iterations = iterations.takeIf { it > 0 },
                 prewarmIterations = configuredPrewarmIterations.takeIf { it > 0 },
-                prewarmDurationSeconds = normalizedPrewarmDuration,
                 testRepetitions = repetitions,
                 sharedApplication = sharedApplication.get(),
                 resetStrategyId = resetStrategyId.get()

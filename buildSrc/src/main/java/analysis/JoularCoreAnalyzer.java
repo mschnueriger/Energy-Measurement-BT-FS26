@@ -105,13 +105,12 @@ writer.write(CSV_HEADER);
      */
     static RunMetrics analyzeFiles(Path csvFile, Path k6SummaryFile) {
         String runFolderName = csvFile.getParent().getFileName().toString();
+        int iterations = extractIterationsFromFolderName(runFolderName);
 
         List<Double> processPowers = new ArrayList<>();
         List<Double> cpuUsages = new ArrayList<>();
         List<Double> totalPowers = new ArrayList<>();
         List<Long> timestamps = new ArrayList<>();
-
-        int iterations = 0;
 
         try (BufferedReader reader = Files.newBufferedReader(csvFile)) {
             String headerLine = reader.readLine();
@@ -197,24 +196,42 @@ writer.write(CSV_HEADER);
         if (k6SummaryFile != null && Files.exists(k6SummaryFile)) {
             try {
                 JSONObject k6Summary = new JSONObject(Files.readString(k6SummaryFile));
-                JSONObject metrics = k6Summary.getJSONObject("metrics");
-                avgIterationDuration = metrics.getJSONObject("iteration_duration").getDouble("avg");
-                avgReqWaitingTime = metrics.getJSONObject("http_req_waiting").getDouble("avg");
-                avgReqDuration = metrics.getJSONObject("http_req_duration").getDouble("avg");
-                iterations = metrics.getJSONObject("iterations").getInt("count");
+                JSONObject metrics = k6Summary.optJSONObject("metrics");
+                if (metrics != null) {
+                    avgIterationDuration = metrics.optJSONObject("iteration_duration") != null
+                            ? metrics.getJSONObject("iteration_duration").optDouble("avg", 0.0)
+                            : avgIterationDuration;
+                    avgReqWaitingTime = metrics.optJSONObject("http_req_waiting") != null
+                            ? metrics.getJSONObject("http_req_waiting").optDouble("avg", 0.0)
+                            : avgReqWaitingTime;
+                    avgReqDuration = metrics.optJSONObject("http_req_duration") != null
+                            ? metrics.getJSONObject("http_req_duration").optDouble("avg", 0.0)
+                            : avgReqDuration;
+                    JSONObject iterationMetrics = metrics.optJSONObject("iterations");
+                    if (iterationMetrics != null && iterationMetrics.has("count")) {
+                        iterations = iterationMetrics.optInt("count", iterations);
+                    }
+                }
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
 
         }
 
-        double avgProcessPower = sumProcessPower / iterations;
-        double avgTotalPower = sumTotalPower / iterations;
-        double avgCpuUsage = sumCpuUsage / iterations;
+        int sampleCount = processPowers.size();
+        if (sampleCount == 0) {
+            return null;
+        }
+
+        double avgProcessPower = sumProcessPower / sampleCount;
+        double avgTotalPower = sumTotalPower / sampleCount;
+        double avgCpuUsage = sumCpuUsage / sampleCount;
+        int measurementCount = iterations > 0 ? iterations : sampleCount;
+        double avgProcessPowerPercentOfTotal = avgTotalPower != 0.0 ? (avgProcessPower / avgTotalPower) * 100 : 0.0;
 
         return new RunMetrics(
                 runFolderName,
-                iterations,
+                measurementCount,
                 maxProcessPower,
                 cpuAtMaxProcess,
                 totalPowerAtMaxProcess,
@@ -224,7 +241,7 @@ writer.write(CSV_HEADER);
                 avgProcessPower,
                 avgCpuUsage,
                 avgTotalPower,
-                avgProcessPower / avgTotalPower * 100
+                avgProcessPowerPercentOfTotal
         );
     }
 
@@ -412,5 +429,19 @@ writer.write(CSV_HEADER);
 
         double fraction = index - lower;
         return sortedValues[lower] + fraction * (sortedValues[upper] - sortedValues[lower]);
+    }
+
+    private static int extractIterationsFromFolderName(String folderName) {
+        if (folderName == null) {
+            return 0;
+        }
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("_i(\\d+)").matcher(folderName);
+        if (matcher.find()) {
+            try {
+                return Integer.parseInt(matcher.group(1));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return 0;
     }
 }

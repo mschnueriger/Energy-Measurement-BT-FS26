@@ -1,4 +1,5 @@
 import org.gradle.api.Task
+import org.gradle.api.tasks.Exec
 import tasks.BuildJoularCoreTask
 import tasks.RunMeasuredScenarioTask
 import tasks.RunScenarioMatrixTask
@@ -29,6 +30,40 @@ tasks.register<BuildJoularCoreTask>("buildJoularCore") {
     // config only
 }
 
+val petclinicBootJar = tasks.register<Exec>("buildPetclinicBootJar") {
+    group = "Energy Measurement"
+    description = "Build the Spring Petclinic bootable jar required by measurement tasks."
+    workingDir = file("spring-petclinic")
+    val isWindows = System.getProperty("os.name").lowercase().contains("win")
+    if (isWindows) {
+        commandLine("cmd", "/c", "gradlew.bat", "bootJar")
+    } else {
+        commandLine("./gradlew", "bootJar")
+    }
+    val petclinicBuildGradle = file("spring-petclinic/build.gradle")
+    if (petclinicBuildGradle.exists()) {
+        inputs.file(petclinicBuildGradle)
+    }
+    val petclinicSettingsGradle = file("spring-petclinic/settings.gradle")
+    if (petclinicSettingsGradle.exists()) {
+        inputs.file(petclinicSettingsGradle)
+    }
+    val petclinicSrcDir = file("spring-petclinic/src")
+    if (petclinicSrcDir.exists()) {
+        inputs.dir(petclinicSrcDir)
+    }
+    val petclinicGradlew = file("spring-petclinic/gradlew")
+    if (petclinicGradlew.exists()) {
+        inputs.file(petclinicGradlew)
+    }
+    outputs.dir(file("spring-petclinic/build/libs"))
+    onlyIf {
+        val libsDir = file("spring-petclinic/build/libs")
+        val jarExists = libsDir.exists() && libsDir.listFiles()?.any { it.extension == "jar" } == true
+        !jarExists
+    }
+}
+
 val baseRunMeasuredScenarioTask = tasks.register<RunMeasuredScenarioTask>("runMeasuredScenario") {
     if (shouldBuildJoularCore) {
             dependsOn("buildJoularCore")
@@ -45,12 +80,17 @@ val baseRunMeasuredScenarioTask = tasks.register<RunMeasuredScenarioTask>("runMe
     project.findProperty("testRepetitions")?.toString()?.toIntOrNull()?.let { testRepetitions.set(it) }
 }
 
+baseRunMeasuredScenarioTask.configure {
+    dependsOn(petclinicBootJar)
+}
+
 tasks.register<RunScenarioMatrixTask>("runScenarioMatrix") {
     if (shouldBuildJoularCore) {
         dependsOn("buildJoularCore")
     }
     group = "Energy Measurement"
     description = "Run every scenario described in a JSON matrix (one Gradle invocation)."
+    dependsOn(petclinicBootJar)
     scenarioMatrixFile.set(layout.projectDirectory.file(providers.gradleProperty("scenarioMatrixFile").get()))
     petclinicDir.set(layout.projectDirectory.dir("spring-petclinic"))
     resultsRootDir.set(layout.buildDirectory.dir("measurements"))
@@ -127,6 +167,7 @@ scenarioFiles.forEach { scFile ->
         if (shouldBuildJoularCore) {
             dependsOn("buildJoularCore")
         }
+        dependsOn(petclinicBootJar)
         // Group places the task under e.g. "Energy Measurement/unit_test_scenarios/component_tests"
         group = groupName
         description = "Run scenario $relPath"
