@@ -1,0 +1,141 @@
+{
+    "root_group": {
+        "groups": {},
+        "checks": {
+                "owner details status is 200": {
+                    "fails": 0,
+                    "name": "owner details status is 200",
+                    "path": "::owner details status is 200",
+                    "id": "7d0cba8a8b56ac53b2a9badef21b5ce1",
+                    "passes": 20
+                },
+                "new pet form status is 200": {
+                    "name": "new pet form status is 200",
+                    "path": "::new pet form status is 200",
+                    "id": "c7ded03d4d3f90dc50e662de9c89dbbd",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "edit pet form status is 200": {
+                    "passes": 20,
+                    "fails": 0,
+                    "name": "edit pet form status is 200",
+                    "path": "::edit pet form status is 200",
+                    "id": "5798896d9f2312896b2511357662730f"
+                }
+            },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "metrics": {
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 60,
+            "value": 0
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "vus_max": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "iterations": {
+            "rate": 0.9810495562467594,
+            "count": 20
+        },
+        "http_req_connecting": {
+            "min": 0,
+            "med": 0,
+            "max": 0.39,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.006500000000000001
+        },
+        "http_req_receiving": {
+            "avg": 0.23115,
+            "min": 0.048,
+            "med": 0.2355,
+            "max": 0.637,
+            "p(90)": 0.31070000000000003,
+            "p(95)": 0.3701
+        },
+        "iteration_duration": {
+            "avg": 1019.1140707000002,
+            "min": 1011.439333,
+            "med": 1019.5564165000001,
+            "max": 1021.672542,
+            "p(90)": 1021.2109204999999,
+            "p(95)": 1021.60346845
+        },
+        "http_req_duration": {
+            "avg": 5.510116666666668,
+            "min": 1.41,
+            "med": 5.4765,
+            "max": 7.521,
+            "p(90)": 7.0331,
+            "p(95)": 7.44985
+        },
+        "http_req_waiting": {
+            "max": 7.201,
+            "p(90)": 6.6973,
+            "p(95)": 7.0241,
+            "avg": 5.232450000000001,
+            "min": 1.356,
+            "med": 5.202
+        },
+        "data_received": {
+            "count": 273580,
+            "rate": 13419.776879899422
+        },
+        "http_req_blocked": {
+            "p(95)": 0.02494999999999989,
+            "avg": 0.03689999999999995,
+            "min": 0.002,
+            "med": 0.01,
+            "max": 1.321,
+            "p(90)": 0.0181
+        },
+        "checks": {
+            "passes": 60,
+            "fails": 0,
+            "value": 1
+        },
+        "data_sent": {
+            "count": 5100,
+            "rate": 250.16763684292366
+        },
+        "http_reqs": {
+            "count": 60,
+            "rate": 2.943148668740278
+        },
+        "http_req_sending": {
+            "p(95)": 0.061249999999999985,
+            "avg": 0.04651666666666664,
+            "min": 0.006,
+            "med": 0.029,
+            "max": 0.743,
+            "p(90)": 0.056400000000000006
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0
+        },
+        "http_req_duration{expected_response:true}": {
+            "min": 1.41,
+            "med": 5.4765,
+            "max": 7.521,
+            "p(90)": 7.0331,
+            "p(95)": 7.44985,
+            "avg": 5.510116666666668
+        }
+    }
+}

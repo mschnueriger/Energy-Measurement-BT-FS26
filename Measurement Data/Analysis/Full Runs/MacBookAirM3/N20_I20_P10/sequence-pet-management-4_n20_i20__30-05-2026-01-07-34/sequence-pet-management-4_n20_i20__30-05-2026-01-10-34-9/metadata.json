@@ -1,0 +1,13 @@
+{
+  "runId": "sequence-pet-management-4_n20_i20__30-05-2026-01-10-34-9",
+  "scenarioName": "sequence-pet-management-4.js",
+  "scenarioFile": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/scenarios/Unit Test Scenarios/Component Tests/sequence-pet-management-4.js",
+  "startedAt": 1780096234777,
+  "finishedAt": 1780096255489,
+  "appPort": 8080,
+  "appPid": 17446,
+  "joularCoreCsv": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-19/sequence-pet-management-4_n20_i20__30-05-2026-01-07-34/sequence-pet-management-4_n20_i20__30-05-2026-01-10-34-9/joularcore.csv",
+  "k6SummaryJson": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-19/sequence-pet-management-4_n20_i20__30-05-2026-01-07-34/sequence-pet-management-4_n20_i20__30-05-2026-01-10-34-9/k6-summary.json",
+  "k6StdoutLog": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-19/sequence-pet-management-4_n20_i20__30-05-2026-01-07-34/sequence-pet-management-4_n20_i20__30-05-2026-01-10-34-9/k6-stdout.log",
+  "error": null
+}

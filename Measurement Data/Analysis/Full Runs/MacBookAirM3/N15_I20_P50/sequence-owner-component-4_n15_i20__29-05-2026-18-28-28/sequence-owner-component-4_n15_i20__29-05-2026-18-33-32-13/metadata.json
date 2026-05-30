@@ -1,0 +1,13 @@
+{
+  "runId": "sequence-owner-component-4_n15_i20__29-05-2026-18-33-32-13",
+  "scenarioName": "sequence-owner-component-4.js",
+  "scenarioFile": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/scenarios/Unit Test Scenarios/Component Tests/sequence-owner-component-4.js",
+  "startedAt": 1780072412553,
+  "finishedAt": 1780072433237,
+  "appPort": 8080,
+  "appPid": 89246,
+  "joularCoreCsv": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-29-18-03-59/sequence-owner-component-4_n15_i20__29-05-2026-18-28-28/sequence-owner-component-4_n15_i20__29-05-2026-18-33-32-13/joularcore.csv",
+  "k6SummaryJson": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-29-18-03-59/sequence-owner-component-4_n15_i20__29-05-2026-18-28-28/sequence-owner-component-4_n15_i20__29-05-2026-18-33-32-13/k6-summary.json",
+  "k6StdoutLog": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-29-18-03-59/sequence-owner-component-4_n15_i20__29-05-2026-18-28-28/sequence-owner-component-4_n15_i20__29-05-2026-18-33-32-13/k6-stdout.log",
+  "error": null
+}

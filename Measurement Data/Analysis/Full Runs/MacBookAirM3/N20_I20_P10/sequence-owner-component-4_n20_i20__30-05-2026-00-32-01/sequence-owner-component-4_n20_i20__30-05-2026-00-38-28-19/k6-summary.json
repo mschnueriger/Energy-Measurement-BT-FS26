@@ -1,0 +1,148 @@
+{
+    "metrics": {
+        "http_reqs": {
+            "count": 80,
+            "rate": 3.930018938761266
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 80,
+            "value": 0
+        },
+        "http_req_waiting": {
+            "avg": 3.833162500000001,
+            "min": 1.43,
+            "med": 3.5015,
+            "max": 9.877,
+            "p(90)": 8.111,
+            "p(95)": 8.52445
+        },
+        "checks": {
+            "passes": 80,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_blocked": {
+            "max": 1.271,
+            "p(90)": 0.017,
+            "p(95)": 0.022649999999999962,
+            "avg": 0.025612499999999955,
+            "min": 0.001,
+            "med": 0.007
+        },
+        "data_received": {
+            "count": 306520,
+            "rate": 15057.86756386379
+        },
+        "iteration_duration": {
+            "min": 1009.667,
+            "med": 1019.0873955,
+            "max": 1023.880125,
+            "p(90)": 1023.7868167,
+            "p(95)": 1023.8583149,
+            "avg": 1017.5764936499997
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "http_req_sending": {
+            "max": 0.776,
+            "p(90)": 0.05310000000000001,
+            "p(95)": 0.062099999999999995,
+            "avg": 0.033675,
+            "min": 0.006,
+            "med": 0.0175
+        },
+        "http_req_duration{expected_response:true}": {
+            "max": 10.155,
+            "p(90)": 8.2437,
+            "p(95)": 8.77135,
+            "avg": 3.9918625,
+            "min": 1.484,
+            "med": 3.6574999999999998
+        },
+        "http_req_receiving": {
+            "max": 0.61,
+            "p(90)": 0.23850000000000005,
+            "p(95)": 0.25505,
+            "avg": 0.12502499999999997,
+            "min": 0.028,
+            "med": 0.105
+        },
+        "http_req_connecting": {
+            "min": 0,
+            "med": 0,
+            "max": 0.349,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.0043625
+        },
+        "iterations": {
+            "count": 20,
+            "rate": 0.9825047346903165
+        },
+        "http_req_tls_handshaking": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0
+        },
+        "http_req_duration": {
+            "max": 10.155,
+            "p(90)": 8.2437,
+            "p(95)": 8.77135,
+            "avg": 3.9918625,
+            "min": 1.484,
+            "med": 3.6574999999999998
+        },
+        "vus_max": {
+            "min": 1,
+            "max": 1,
+            "value": 1
+        },
+        "data_sent": {
+            "count": 6100,
+            "rate": 299.6639440805465
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "welcome status is 200": {
+                    "path": "::welcome status is 200",
+                    "id": "efd092ae0767f03af6f57c3ff30d7042",
+                    "passes": 20,
+                    "fails": 0,
+                    "name": "welcome status is 200"
+                },
+                "owners/find status is 200": {
+                    "name": "owners/find status is 200",
+                    "path": "::owners/find status is 200",
+                    "id": "7d5b9ecb4ac22b54c82da216e30ccf18",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "owners status is 200": {
+                    "id": "fc6f0a177119cd6694302d395fe4121c",
+                    "passes": 20,
+                    "fails": 0,
+                    "name": "owners status is 200",
+                    "path": "::owners status is 200"
+                },
+                "owners/1 status is 200": {
+                    "name": "owners/1 status is 200",
+                    "path": "::owners/1 status is 200",
+                    "id": "29f9ccc31e75711e959656b0a128f6d2",
+                    "passes": 20,
+                    "fails": 0
+                }
+            }
+    }
+}
