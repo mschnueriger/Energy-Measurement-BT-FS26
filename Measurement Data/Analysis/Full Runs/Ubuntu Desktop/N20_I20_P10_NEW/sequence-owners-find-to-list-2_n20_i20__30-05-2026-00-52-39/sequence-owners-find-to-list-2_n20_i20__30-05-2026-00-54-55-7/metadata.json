@@ -1,0 +1,13 @@
+{
+  "runId": "sequence-owners-find-to-list-2_n20_i20__30-05-2026-00-54-55-7",
+  "scenarioName": "sequence-owners-find-to-list-2.js",
+  "scenarioFile": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/scenarios/Unit Test Scenarios/Component Tests/sequence-owners-find-to-list-2.js",
+  "startedAt": 1780095295405,
+  "finishedAt": 1780095315698,
+  "appPort": 8080,
+  "appPid": 101910,
+  "joularCoreCsv": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-29/sequence-owners-find-to-list-2_n20_i20__30-05-2026-00-52-39/sequence-owners-find-to-list-2_n20_i20__30-05-2026-00-54-55-7/joularcore.csv",
+  "k6SummaryJson": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-29/sequence-owners-find-to-list-2_n20_i20__30-05-2026-00-52-39/sequence-owners-find-to-list-2_n20_i20__30-05-2026-00-54-55-7/k6-summary.json",
+  "k6StdoutLog": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-29/sequence-owners-find-to-list-2_n20_i20__30-05-2026-00-52-39/sequence-owners-find-to-list-2_n20_i20__30-05-2026-00-54-55-7/k6-stdout.log",
+  "error": null
+}

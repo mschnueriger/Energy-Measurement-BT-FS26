@@ -1,0 +1,13 @@
+{
+  "runId": "crash-page-1_n15_i20__29-05-2026-19-23-54-2",
+  "scenarioName": "crash-page-1.js",
+  "scenarioFile": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/scenarios/Unit Test Scenarios/Method Tests/crash-page-1.js",
+  "startedAt": 1780075434911,
+  "finishedAt": 1780075455108,
+  "appPort": 8080,
+  "appPid": 93257,
+  "joularCoreCsv": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-29-18-16-45/crash-page-1_n15_i20__29-05-2026-19-22-41/crash-page-1_n15_i20__29-05-2026-19-23-54-2/joularcore.csv",
+  "k6SummaryJson": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-29-18-16-45/crash-page-1_n15_i20__29-05-2026-19-22-41/crash-page-1_n15_i20__29-05-2026-19-23-54-2/k6-summary.json",
+  "k6StdoutLog": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-29-18-16-45/crash-page-1_n15_i20__29-05-2026-19-22-41/crash-page-1_n15_i20__29-05-2026-19-23-54-2/k6-stdout.log",
+  "error": null
+}
