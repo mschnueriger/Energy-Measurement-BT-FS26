@@ -1,0 +1,141 @@
+{
+    "metrics": {
+        "http_req_duration{expected_response:true}": {
+            "min": 3.357688,
+            "med": 7.1037669999999995,
+            "max": 17.240896,
+            "p(90)": 11.9197652,
+            "p(95)": 12.8239208,
+            "avg": 7.409134983333335
+        },
+        "http_req_tls_handshaking": {
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0
+        },
+        "http_req_waiting": {
+            "med": 6.943135,
+            "max": 16.787491,
+            "p(90)": 11.343307999999999,
+            "p(95)": 12.383491,
+            "avg": 7.175450316666668,
+            "min": 3.272992
+        },
+        "vus_max": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "http_reqs": {
+            "count": 60,
+            "rate": 2.9320065863575615
+        },
+        "http_req_blocked": {
+            "max": 0.37726,
+            "p(90)": 0.0119916,
+            "p(95)": 0.013330949999999996,
+            "avg": 0.01288878333333333,
+            "min": 0.002132,
+            "med": 0.0057485
+        },
+        "vus": {
+            "min": 1,
+            "max": 1,
+            "value": 1
+        },
+        "http_req_connecting": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.0017983666666666666,
+            "min": 0,
+            "med": 0,
+            "max": 0.107902
+        },
+        "checks": {
+            "passes": 60,
+            "fails": 0,
+            "value": 1
+        },
+        "iterations": {
+            "count": 20,
+            "rate": 0.9773355287858538
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 60,
+            "value": 0
+        },
+        "iteration_duration": {
+            "med": 1022.034535,
+            "max": 1037.431218,
+            "p(90)": 1030.5781984,
+            "p(95)": 1034.8119236,
+            "avg": 1023.1372169000002,
+            "min": 1014.546216
+        },
+        "http_req_duration": {
+            "avg": 7.409134983333335,
+            "min": 3.357688,
+            "med": 7.1037669999999995,
+            "max": 17.240896,
+            "p(90)": 11.9197652,
+            "p(95)": 12.8239208
+        },
+        "data_sent": {
+            "count": 5100,
+            "rate": 249.22055984039272
+        },
+        "http_req_sending": {
+            "max": 0.045636,
+            "p(90)": 0.0356231,
+            "p(95)": 0.037820099999999995,
+            "avg": 0.020529683333333337,
+            "min": 0.006436,
+            "med": 0.0196925
+        },
+        "http_req_receiving": {
+            "p(90)": 0.41691960000000006,
+            "p(95)": 0.5019077499999999,
+            "avg": 0.21315498333333333,
+            "min": 0.060621,
+            "med": 0.175589,
+            "max": 0.678543
+        },
+        "data_received": {
+            "count": 273580,
+            "rate": 13368.972698261694
+        }
+    },
+    "root_group": {
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "owner details status is 200": {
+                    "id": "7d0cba8a8b56ac53b2a9badef21b5ce1",
+                    "passes": 20,
+                    "fails": 0,
+                    "name": "owner details status is 200",
+                    "path": "::owner details status is 200"
+                },
+                "new pet form status is 200": {
+                    "fails": 0,
+                    "name": "new pet form status is 200",
+                    "path": "::new pet form status is 200",
+                    "id": "c7ded03d4d3f90dc50e662de9c89dbbd",
+                    "passes": 20
+                },
+                "edit pet form status is 200": {
+                    "name": "edit pet form status is 200",
+                    "path": "::edit pet form status is 200",
+                    "id": "5798896d9f2312896b2511357662730f",
+                    "passes": 20,
+                    "fails": 0
+                }
+            },
+        "name": ""
+    }
+}

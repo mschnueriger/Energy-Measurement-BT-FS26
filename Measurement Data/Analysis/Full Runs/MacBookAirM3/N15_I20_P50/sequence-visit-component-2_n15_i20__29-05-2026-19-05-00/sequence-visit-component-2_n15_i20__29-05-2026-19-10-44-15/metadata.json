@@ -1,0 +1,13 @@
+{
+  "runId": "sequence-visit-component-2_n15_i20__29-05-2026-19-10-44-15",
+  "scenarioName": "sequence-visit-component-2.js",
+  "scenarioFile": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/scenarios/Unit Test Scenarios/Component Tests/sequence-visit-component-2.js",
+  "startedAt": 1780074644217,
+  "finishedAt": 1780074664824,
+  "appPort": 8080,
+  "appPid": 93118,
+  "joularCoreCsv": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-29-18-03-59/sequence-visit-component-2_n15_i20__29-05-2026-19-05-00/sequence-visit-component-2_n15_i20__29-05-2026-19-10-44-15/joularcore.csv",
+  "k6SummaryJson": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-29-18-03-59/sequence-visit-component-2_n15_i20__29-05-2026-19-05-00/sequence-visit-component-2_n15_i20__29-05-2026-19-10-44-15/k6-summary.json",
+  "k6StdoutLog": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-29-18-03-59/sequence-visit-component-2_n15_i20__29-05-2026-19-05-00/sequence-visit-component-2_n15_i20__29-05-2026-19-10-44-15/k6-stdout.log",
+  "error": null
+}

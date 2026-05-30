@@ -1,0 +1,13 @@
+{
+  "runId": "component-owner-flow-5_n20_i20__30-05-2026-00-13-10-8",
+  "scenarioName": "component-owner-flow-5.js",
+  "scenarioFile": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/scenarios/Unit Test Scenarios/Component Tests/component-owner-flow-5.js",
+  "startedAt": 1780092790303,
+  "finishedAt": 1780092810674,
+  "appPort": 8080,
+  "appPid": 97749,
+  "joularCoreCsv": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-29/component-owner-flow-5_n20_i20__30-05-2026-00-10-33/component-owner-flow-5_n20_i20__30-05-2026-00-13-10-8/joularcore.csv",
+  "k6SummaryJson": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-29/component-owner-flow-5_n20_i20__30-05-2026-00-10-33/component-owner-flow-5_n20_i20__30-05-2026-00-13-10-8/k6-summary.json",
+  "k6StdoutLog": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-29/component-owner-flow-5_n20_i20__30-05-2026-00-10-33/component-owner-flow-5_n20_i20__30-05-2026-00-13-10-8/k6-stdout.log",
+  "error": null
+}

@@ -1,0 +1,141 @@
+{
+    "metrics": {
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 60,
+            "value": 0
+        },
+        "http_req_sending": {
+            "max": 0.554,
+            "p(90)": 0.06250000000000001,
+            "p(95)": 0.06734999999999998,
+            "avg": 0.04966666666666665,
+            "min": 0.008,
+            "med": 0.032
+        },
+        "checks": {
+            "passes": 60,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_waiting": {
+            "p(95)": 10.0963,
+            "avg": 6.637800000000001,
+            "min": 2.068,
+            "med": 7.8635,
+            "max": 11.865,
+            "p(90)": 9.1264
+        },
+        "iterations": {
+            "count": 20,
+            "rate": 0.977022339762352
+        },
+        "vus_max": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "http_req_receiving": {
+            "avg": 0.2460166666666666,
+            "min": 0.037,
+            "med": 0.178,
+            "max": 1.414,
+            "p(90)": 0.4173,
+            "p(95)": 0.50205
+        },
+        "http_req_duration": {
+            "p(95)": 10.52905,
+            "avg": 6.933483333333332,
+            "min": 2.186,
+            "med": 8.0275,
+            "max": 12.359,
+            "p(90)": 9.709000000000001
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 6.933483333333332,
+            "min": 2.186,
+            "med": 8.0275,
+            "max": 12.359,
+            "p(90)": 9.709000000000001,
+            "p(95)": 10.52905
+        },
+        "data_received": {
+            "rate": 13364.688585609212,
+            "count": 273580
+        },
+        "iteration_duration": {
+            "med": 1023.4943539999999,
+            "max": 1026.375875,
+            "p(90)": 1025.7432875000002,
+            "p(95)": 1025.9248625,
+            "avg": 1023.3182395500002,
+            "min": 1014.679416
+        },
+        "http_reqs": {
+            "rate": 2.931067019287056,
+            "count": 60
+        },
+        "http_req_blocked": {
+            "max": 1.499,
+            "p(90)": 0.020100000000000003,
+            "p(95)": 0.030049999999999997,
+            "avg": 0.03664999999999996,
+            "min": 0.002,
+            "med": 0.01
+        },
+        "http_req_tls_handshaking": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "http_req_connecting": {
+            "max": 0.648,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.0108,
+            "min": 0,
+            "med": 0
+        },
+        "data_sent": {
+            "count": 5100,
+            "rate": 249.14069663939975
+        }
+    },
+    "root_group": {
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "owner details status is 200": {
+                    "name": "owner details status is 200",
+                    "path": "::owner details status is 200",
+                    "id": "7d0cba8a8b56ac53b2a9badef21b5ce1",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "new pet form status is 200": {
+                    "name": "new pet form status is 200",
+                    "path": "::new pet form status is 200",
+                    "id": "c7ded03d4d3f90dc50e662de9c89dbbd",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "edit pet form status is 200": {
+                    "fails": 0,
+                    "name": "edit pet form status is 200",
+                    "path": "::edit pet form status is 200",
+                    "id": "5798896d9f2312896b2511357662730f",
+                    "passes": 20
+                }
+            },
+        "name": ""
+    }
+}

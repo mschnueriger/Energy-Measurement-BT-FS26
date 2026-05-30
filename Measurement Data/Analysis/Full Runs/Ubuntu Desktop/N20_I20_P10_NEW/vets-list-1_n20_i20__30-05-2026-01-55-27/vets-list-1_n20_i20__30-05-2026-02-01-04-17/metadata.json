@@ -1,0 +1,13 @@
+{
+  "runId": "vets-list-1_n20_i20__30-05-2026-02-01-04-17",
+  "scenarioName": "vets-list-1.js",
+  "scenarioFile": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/scenarios/Unit Test Scenarios/Method Tests/vets-list-1.js",
+  "startedAt": 1780099264376,
+  "finishedAt": 1780099284554,
+  "appPort": 8080,
+  "appPid": 107752,
+  "joularCoreCsv": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-29/vets-list-1_n20_i20__30-05-2026-01-55-27/vets-list-1_n20_i20__30-05-2026-02-01-04-17/joularcore.csv",
+  "k6SummaryJson": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-29/vets-list-1_n20_i20__30-05-2026-01-55-27/vets-list-1_n20_i20__30-05-2026-02-01-04-17/k6-summary.json",
+  "k6StdoutLog": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-29/vets-list-1_n20_i20__30-05-2026-01-55-27/vets-list-1_n20_i20__30-05-2026-02-01-04-17/k6-stdout.log",
+  "error": null
+}

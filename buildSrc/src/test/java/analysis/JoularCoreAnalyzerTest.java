@@ -28,9 +28,8 @@ public class JoularCoreAnalyzerTest {
         JoularCoreAnalyzer.RunMetrics metrics = JoularCoreAnalyzer.analyzeFiles(csv, k6);
         assertNotNull(metrics, "Metrics should not be null");
         // Iterations should be parsed from folder name token _i2
-        assertEquals(2, metrics.measurements);
+        assertEquals(2, metrics.measurements());
         String rowCsv = metrics.toCsvRow();
         assertTrue(rowCsv.contains("sample_n1_i2__2026-05-03"));
     }
 }
-

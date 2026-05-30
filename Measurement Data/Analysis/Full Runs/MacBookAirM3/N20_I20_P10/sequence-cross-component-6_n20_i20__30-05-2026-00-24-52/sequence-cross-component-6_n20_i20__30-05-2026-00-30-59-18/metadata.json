@@ -1,0 +1,13 @@
+{
+  "runId": "sequence-cross-component-6_n20_i20__30-05-2026-00-30-59-18",
+  "scenarioName": "sequence-cross-component-6.js",
+  "scenarioFile": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/scenarios/Unit Test Scenarios/Component Tests/sequence-cross-component-6.js",
+  "startedAt": 1780093859395,
+  "finishedAt": 1780093880115,
+  "appPort": 8080,
+  "appPid": 11655,
+  "joularCoreCsv": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-19/sequence-cross-component-6_n20_i20__30-05-2026-00-24-52/sequence-cross-component-6_n20_i20__30-05-2026-00-30-59-18/joularcore.csv",
+  "k6SummaryJson": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-19/sequence-cross-component-6_n20_i20__30-05-2026-00-24-52/sequence-cross-component-6_n20_i20__30-05-2026-00-30-59-18/k6-summary.json",
+  "k6StdoutLog": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-19/sequence-cross-component-6_n20_i20__30-05-2026-00-24-52/sequence-cross-component-6_n20_i20__30-05-2026-00-30-59-18/k6-stdout.log",
+  "error": null
+}

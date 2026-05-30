@@ -1,0 +1,107 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/scenarios/Unit Test Scenarios/Component Tests/sequence-owner-new-2.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 20 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+
+running (00m01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+default   [   0% ] 1 VUs  00m01.0s/10m0s  00/20 shared iters
+
+running (00m02.0s), 1/1 VUs, 1 complete and 0 interrupted iterations
+default   [   5% ] 1 VUs  00m02.0s/10m0s  01/20 shared iters
+
+running (00m03.0s), 1/1 VUs, 2 complete and 0 interrupted iterations
+default   [  10% ] 1 VUs  00m03.0s/10m0s  02/20 shared iters
+
+running (00m04.0s), 1/1 VUs, 3 complete and 0 interrupted iterations
+default   [  15% ] 1 VUs  00m04.0s/10m0s  03/20 shared iters
+
+running (00m05.0s), 1/1 VUs, 4 complete and 0 interrupted iterations
+default   [  20% ] 1 VUs  00m05.0s/10m0s  04/20 shared iters
+
+running (00m06.0s), 1/1 VUs, 5 complete and 0 interrupted iterations
+default   [  25% ] 1 VUs  00m06.0s/10m0s  05/20 shared iters
+
+running (00m07.0s), 1/1 VUs, 6 complete and 0 interrupted iterations
+default   [  30% ] 1 VUs  00m07.0s/10m0s  06/20 shared iters
+
+running (00m08.0s), 1/1 VUs, 7 complete and 0 interrupted iterations
+default   [  35% ] 1 VUs  00m08.0s/10m0s  07/20 shared iters
+
+running (00m09.0s), 1/1 VUs, 8 complete and 0 interrupted iterations
+default   [  40% ] 1 VUs  00m09.0s/10m0s  08/20 shared iters
+
+running (00m10.0s), 1/1 VUs, 9 complete and 0 interrupted iterations
+default   [  45% ] 1 VUs  00m10.0s/10m0s  09/20 shared iters
+
+running (00m11.0s), 1/1 VUs, 10 complete and 0 interrupted iterations
+default   [  50% ] 1 VUs  00m11.0s/10m0s  10/20 shared iters
+
+running (00m12.0s), 1/1 VUs, 11 complete and 0 interrupted iterations
+default   [  55% ] 1 VUs  00m12.0s/10m0s  11/20 shared iters
+
+running (00m13.0s), 1/1 VUs, 12 complete and 0 interrupted iterations
+default   [  60% ] 1 VUs  00m13.0s/10m0s  12/20 shared iters
+
+running (00m14.0s), 1/1 VUs, 13 complete and 0 interrupted iterations
+default   [  65% ] 1 VUs  00m14.0s/10m0s  13/20 shared iters
+
+running (00m15.0s), 1/1 VUs, 14 complete and 0 interrupted iterations
+default   [  70% ] 1 VUs  00m15.0s/10m0s  14/20 shared iters
+
+running (00m16.0s), 1/1 VUs, 15 complete and 0 interrupted iterations
+default   [  75% ] 1 VUs  00m16.0s/10m0s  15/20 shared iters
+
+running (00m17.0s), 1/1 VUs, 16 complete and 0 interrupted iterations
+default   [  80% ] 1 VUs  00m17.0s/10m0s  16/20 shared iters
+
+running (00m18.0s), 1/1 VUs, 17 complete and 0 interrupted iterations
+default   [  85% ] 1 VUs  00m18.0s/10m0s  17/20 shared iters
+
+running (00m19.0s), 1/1 VUs, 18 complete and 0 interrupted iterations
+default   [  90% ] 1 VUs  00m19.0s/10m0s  18/20 shared iters
+
+running (00m20.0s), 1/1 VUs, 19 complete and 0 interrupted iterations
+default   [  95% ] 1 VUs  00m20.0s/10m0s  19/20 shared iters
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 40      1.992772/s
+    checks_succeeded...: 100.00% 40 out of 40
+    checks_failed......: 0.00%   0 out of 40
+
+    ✓ welcome status is 200
+    ✓ new owner form status is 200
+
+    HTTP
+    http_req_duration..............: avg=1.45ms min=1.3ms med=1.43ms max=1.63ms p(90)=1.56ms p(95)=1.58ms
+      { expected_response:true }...: avg=1.45ms min=1.3ms med=1.43ms max=1.63ms p(90)=1.56ms p(95)=1.58ms
+    http_req_failed................: 0.00%  0 out of 40
+    http_reqs......................: 40     1.992772/s
+
+    EXECUTION
+    iteration_duration.............: avg=1s     min=1s    med=1s     max=1s     p(90)=1s     p(95)=1s    
+    iterations.....................: 20     0.996386/s
+    vus............................: 1      min=1       max=1
+    vus_max........................: 1      min=1       max=1
+
+    NETWORK
+    data_received..................: 157 kB 7.8 kB/s
+    data_sent......................: 3.0 kB 150 B/s
+
+
+
+
+running (00m20.1s), 0/1 VUs, 20 complete and 0 interrupted iterations
+default ✓ [ 100% ] 1 VUs  00m20.1s/10m0s  20/20 shared iters

@@ -1,0 +1,183 @@
+{
+    "metrics": {
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 180,
+            "value": 0
+        },
+        "http_req_duration{expected_response:true}": {
+            "min": 0.33,
+            "med": 1.6245,
+            "max": 9.445,
+            "p(90)": 5.657799999999992,
+            "p(95)": 7.793949999999997,
+            "avg": 2.6416222222222223
+        },
+        "http_req_sending": {
+            "max": 0.567,
+            "p(90)": 0.03689999999999995,
+            "p(95)": 0.05604999999999998,
+            "avg": 0.021449999999999973,
+            "min": 0.002,
+            "med": 0.008
+        },
+        "vus_max": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "http_req_connecting": {
+            "p(95)": 0,
+            "avg": 0.004366666666666667,
+            "min": 0,
+            "med": 0,
+            "max": 0.43,
+            "p(90)": 0
+        },
+        "http_req_receiving": {
+            "avg": 0.08635555555555555,
+            "min": 0.015,
+            "med": 0.0435,
+            "max": 0.735,
+            "p(90)": 0.2031,
+            "p(95)": 0.2302999999999999
+        },
+        "data_sent": {
+            "count": 14620,
+            "rate": 712.3147031694009
+        },
+        "iterations": {
+            "count": 20,
+            "rate": 0.974438718425993
+        },
+        "http_req_waiting": {
+            "avg": 2.5338166666666653,
+            "min": 0.308,
+            "med": 1.5635,
+            "max": 9.254,
+            "p(90)": 5.547499999999991,
+            "p(95)": 7.651849999999996
+        },
+        "http_req_duration": {
+            "p(95)": 7.793949999999997,
+            "avg": 2.6416222222222223,
+            "min": 0.33,
+            "med": 1.6245,
+            "max": 9.445,
+            "p(90)": 5.657799999999992
+        },
+        "checks": {
+            "passes": 180,
+            "fails": 0,
+            "value": 1
+        },
+        "vus": {
+            "min": 1,
+            "max": 1,
+            "value": 1
+        },
+        "iteration_duration": {
+            "avg": 1026.0107874999999,
+            "min": 1016.140625,
+            "med": 1026.972021,
+            "max": 1031.211166,
+            "p(90)": 1028.4838083,
+            "p(95)": 1029.1903184
+        },
+        "http_reqs": {
+            "count": 180,
+            "rate": 8.769948465833936
+        },
+        "http_req_blocked": {
+            "avg": 0.01667222222222216,
+            "min": 0.001,
+            "med": 0.003,
+            "max": 1.254,
+            "p(90)": 0.010199999999999989,
+            "p(95)": 0.018049999999999983
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "data_received": {
+            "rate": 33142.56096916895,
+            "count": 680239
+        }
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "welcome status is 200": {
+                    "name": "welcome status is 200",
+                    "path": "::welcome status is 200",
+                    "id": "efd092ae0767f03af6f57c3ff30d7042",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "owners/find status is 200": {
+                    "path": "::owners/find status is 200",
+                    "id": "7d5b9ecb4ac22b54c82da216e30ccf18",
+                    "passes": 20,
+                    "fails": 0,
+                    "name": "owners/find status is 200"
+                },
+                "owners status is 200": {
+                    "fails": 0,
+                    "name": "owners status is 200",
+                    "path": "::owners status is 200",
+                    "id": "fc6f0a177119cd6694302d395fe4121c",
+                    "passes": 20
+                },
+                "owners/1 status is 200": {
+                    "name": "owners/1 status is 200",
+                    "path": "::owners/1 status is 200",
+                    "id": "29f9ccc31e75711e959656b0a128f6d2",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "new pet form status is 200": {
+                    "name": "new pet form status is 200",
+                    "path": "::new pet form status is 200",
+                    "id": "c7ded03d4d3f90dc50e662de9c89dbbd",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "edit pet form status is 200": {
+                    "fails": 0,
+                    "name": "edit pet form status is 200",
+                    "path": "::edit pet form status is 200",
+                    "id": "5798896d9f2312896b2511357662730f",
+                    "passes": 20
+                },
+                "new visit form status is 200": {
+                    "name": "new visit form status is 200",
+                    "path": "::new visit form status is 200",
+                    "id": "ffbec107f806a280ca7e7a09f20987be",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "vets status is 200": {
+                    "name": "vets status is 200",
+                    "path": "::vets status is 200",
+                    "id": "b5d73ef05872841bf8c287f679c82961",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "vets.html status is 200": {
+                    "name": "vets.html status is 200",
+                    "path": "::vets.html status is 200",
+                    "id": "4d0ce7ea6bfb341bf53e25845ee546c0",
+                    "passes": 20,
+                    "fails": 0
+                }
+            }
+    }
+}

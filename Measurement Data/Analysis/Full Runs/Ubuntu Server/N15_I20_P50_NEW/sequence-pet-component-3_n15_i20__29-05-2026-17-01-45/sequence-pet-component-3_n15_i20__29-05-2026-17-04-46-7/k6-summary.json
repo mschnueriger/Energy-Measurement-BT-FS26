@@ -1,0 +1,141 @@
+{
+    "metrics": {
+        "data_received": {
+            "count": 273580,
+            "rate": 13384.048067033256
+        },
+        "iteration_duration": {
+            "min": 1013.324978,
+            "med": 1021.656002,
+            "max": 1034.455879,
+            "p(90)": 1028.1715351,
+            "p(95)": 1031.79391915,
+            "avg": 1021.9827943500001
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 60,
+            "value": 0
+        },
+        "vus_max": {
+            "min": 1,
+            "max": 1,
+            "value": 1
+        },
+        "data_sent": {
+            "count": 5100,
+            "rate": 249.50159054707805
+        },
+        "http_req_tls_handshaking": {
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0
+        },
+        "http_req_waiting": {
+            "max": 15.407885,
+            "p(90)": 9.6371447,
+            "p(95)": 11.02290255,
+            "avg": 6.75128115,
+            "min": 2.823635,
+            "med": 6.484897
+        },
+        "http_req_receiving": {
+            "med": 0.1308245,
+            "max": 0.665378,
+            "p(90)": 0.3709816,
+            "p(95)": 0.4586127999999999,
+            "avg": 0.18044889999999994,
+            "min": 0.05224
+        },
+        "http_req_duration{expected_response:true}": {
+            "min": 2.922236,
+            "med": 6.6124054999999995,
+            "max": 15.773791,
+            "p(90)": 9.9699632,
+            "p(95)": 11.278374699999999,
+            "avg": 6.952083766666666
+        },
+        "http_req_blocked": {
+            "med": 0.0066809999999999994,
+            "max": 0.455726,
+            "p(90)": 0.0121346,
+            "p(95)": 0.01277415,
+            "avg": 0.014291350000000003,
+            "min": 0.001937
+        },
+        "iterations": {
+            "count": 20,
+            "rate": 0.9784376099885413
+        },
+        "http_req_sending": {
+            "avg": 0.020353716666666664,
+            "min": 0.00558,
+            "med": 0.0183645,
+            "max": 0.064527,
+            "p(90)": 0.036015,
+            "p(95)": 0.04021729999999999
+        },
+        "http_reqs": {
+            "count": 60,
+            "rate": 2.935312829965624
+        },
+        "http_req_connecting": {
+            "p(95)": 0,
+            "avg": 0.0021737999999999996,
+            "min": 0,
+            "med": 0,
+            "max": 0.130428,
+            "p(90)": 0
+        },
+        "http_req_duration": {
+            "avg": 6.952083766666666,
+            "min": 2.922236,
+            "med": 6.6124054999999995,
+            "max": 15.773791,
+            "p(90)": 9.9699632,
+            "p(95)": 11.278374699999999
+        },
+        "checks": {
+            "passes": 60,
+            "fails": 0,
+            "value": 1
+        }
+    },
+    "root_group": {
+        "checks": {
+            "owner details status is 200": {
+                "passes": 20,
+                "fails": 0,
+                "name": "owner details status is 200",
+                "path": "::owner details status is 200",
+                "id": "7d0cba8a8b56ac53b2a9badef21b5ce1"
+            },
+            "new pet form status is 200": {
+                "id": "c7ded03d4d3f90dc50e662de9c89dbbd",
+                "passes": 20,
+                "fails": 0,
+                "name": "new pet form status is 200",
+                "path": "::new pet form status is 200"
+            },
+            "edit pet form status is 200": {
+                "fails": 0,
+                "name": "edit pet form status is 200",
+                "path": "::edit pet form status is 200",
+                "id": "5798896d9f2312896b2511357662730f",
+                "passes": 20
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {}
+    }
+}

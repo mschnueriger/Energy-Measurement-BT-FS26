@@ -48,10 +48,10 @@ open class RunMeasuredScenarioTask : DefaultTask() {
     val prewarmIterations: Property<Int> = project.objects.property(Int::class.java).convention(0)
 
     @get:Input
-    val prewarmDurationSeconds: Property<Int> = project.objects.property(Int::class.java).convention(5)
-
-    @get:Input
     val testRepetitions: Property<Int> = project.objects.property(Int::class.java).convention(1)
+
+    @get:org.gradle.api.tasks.Internal
+    val lastScenarioDir: Property<String> = project.objects.property(String::class.java)
 
     @TaskAction
     fun runMeasuredScenario() {
@@ -67,12 +67,13 @@ open class RunMeasuredScenarioTask : DefaultTask() {
             appStartupTimeoutMillis = startupTimeoutMillis,
             iterations = iterations.get().let { if (it > 0) it else null },
             prewarmIterations = prewarmIterations.get().let { if (it > 0) it else null },
-            prewarmDurationSeconds = prewarmDurationSeconds.get().let { if (it > 0) it else 1 },
             testRepetitions = testRepetitions.get().let { if (it > 0) it else 1 }
         )
 
         // Delegate orchestration to the non-Gradle class
-        MeasurementRunner(config).run()
+        val scenarioDir = MeasurementRunner(config).run()
+        val recordedDir = scenarioDir ?: config.resultsRootDir
+        lastScenarioDir.set(recordedDir.absolutePath)
         println("RunMeasuredScenarioTask: completed run for scenario ${config.scenarioFile.name}")
     }
 }

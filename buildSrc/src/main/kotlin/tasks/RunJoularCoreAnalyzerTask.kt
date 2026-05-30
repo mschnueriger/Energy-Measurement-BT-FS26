@@ -6,6 +6,10 @@ import org.gradle.api.tasks.TaskAction
 @Suppress("unused")
 open class RunJoularCoreAnalyzerTask : DefaultTask() {
 
+    @get:org.gradle.api.tasks.Input
+    @get:org.gradle.api.tasks.Optional
+    val analyzerRoot: org.gradle.api.provider.Property<String> = project.objects.property(String::class.java)
+
     init {
         group = "Energy Measurement"
         description = "Runs the JoularCoreAnalyzer located in buildSrc"
@@ -17,8 +21,12 @@ open class RunJoularCoreAnalyzerTask : DefaultTask() {
         try {
             val clazz = Class.forName("analysis.JoularCoreAnalyzer")
             val main = clazz.getMethod("main", Array<String>::class.java)
-            // Allow passing a custom root path via Gradle property -PanalyzerRoot=/path/to/dir
-            val supplied = project.findProperty("analyzerRoot")?.toString()
+            val supplied = when {
+                analyzerRoot.isPresent -> analyzerRoot.get()
+                project.extensions.extraProperties.has("analyzerRoot") ->
+                    project.extensions.extraProperties.get("analyzerRoot").toString()
+                else -> project.findProperty("analyzerRoot")?.toString()
+            }
             val rootToUse = supplied ?: run {
                 // If not supplied, attempt to use the most-recent scenario-batch directory under build/measurements
                 try {

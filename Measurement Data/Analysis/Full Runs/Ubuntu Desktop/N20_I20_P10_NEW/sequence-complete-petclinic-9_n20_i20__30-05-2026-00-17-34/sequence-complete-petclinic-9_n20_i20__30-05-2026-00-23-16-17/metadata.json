@@ -1,0 +1,13 @@
+{
+  "runId": "sequence-complete-petclinic-9_n20_i20__30-05-2026-00-23-16-17",
+  "scenarioName": "sequence-complete-petclinic-9.js",
+  "scenarioFile": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/scenarios/Unit Test Scenarios/Component Tests/sequence-complete-petclinic-9.js",
+  "startedAt": 1780093396553,
+  "finishedAt": 1780093416963,
+  "appPort": 8080,
+  "appPid": 98467,
+  "joularCoreCsv": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-29/sequence-complete-petclinic-9_n20_i20__30-05-2026-00-17-34/sequence-complete-petclinic-9_n20_i20__30-05-2026-00-23-16-17/joularcore.csv",
+  "k6SummaryJson": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-29/sequence-complete-petclinic-9_n20_i20__30-05-2026-00-17-34/sequence-complete-petclinic-9_n20_i20__30-05-2026-00-23-16-17/k6-summary.json",
+  "k6StdoutLog": "/home/marcoschnueriger/Documents/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-30-00-03-29/sequence-complete-petclinic-9_n20_i20__30-05-2026-00-17-34/sequence-complete-petclinic-9_n20_i20__30-05-2026-00-23-16-17/k6-stdout.log",
+  "error": null
+}

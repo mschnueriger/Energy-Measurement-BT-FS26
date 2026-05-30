@@ -1,0 +1,13 @@
+{
+  "runId": "owners-new-1_n15_i20__29-05-2026-19-32-49-9",
+  "scenarioName": "owners-new-1.js",
+  "scenarioFile": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/scenarios/Unit Test Scenarios/Method Tests/owners-new-1.js",
+  "startedAt": 1780075969255,
+  "finishedAt": 1780075989706,
+  "appPort": 8080,
+  "appPid": 95553,
+  "joularCoreCsv": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-29-18-03-59/owners-new-1_n15_i20__29-05-2026-19-29-11/owners-new-1_n15_i20__29-05-2026-19-32-49-9/joularcore.csv",
+  "k6SummaryJson": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-29-18-03-59/owners-new-1_n15_i20__29-05-2026-19-29-11/owners-new-1_n15_i20__29-05-2026-19-32-49-9/k6-summary.json",
+  "k6StdoutLog": "/Users/marco/git/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-29-18-03-59/owners-new-1_n15_i20__29-05-2026-19-29-11/owners-new-1_n15_i20__29-05-2026-19-32-49-9/k6-stdout.log",
+  "error": null
+}

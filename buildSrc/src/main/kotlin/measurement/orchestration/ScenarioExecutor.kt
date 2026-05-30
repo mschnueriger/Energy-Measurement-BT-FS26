@@ -29,15 +29,15 @@ internal class ScenarioExecutor(
         val prewarmLog = File(scenarioDir, "k6-prewarm-stdout.log")
         FileUtils.ensureDir(prewarmLog.parent ?: scenarioDir.absolutePath)
 
-        if ((config.prewarmIterations ?: 0) > 0 || config.prewarmDurationSeconds > 0) {
+        val prewarmIterations = config.prewarmIterations ?: 0
+        if (prewarmIterations > 0) {
             try {
                 val prewarmGen = loadGeneratorFactory()
                 prewarmGen.prewarmScenario(
                     config.scenarioFile,
                     appPort,
                     prewarmLog,
-                    durationSeconds = config.prewarmDurationSeconds,
-                    iterations = config.prewarmIterations
+                    iterations = prewarmIterations
                 )
             } catch (_: Exception) {
                 // log but continue

@@ -1,0 +1,141 @@
+{
+    "metrics": {
+        "http_req_blocked": {
+            "avg": 0.0075724999999999985,
+            "min": 0.001254,
+            "med": 0.0019085,
+            "max": 0.192433,
+            "p(90)": 0.004277400000000001,
+            "p(95)": 0.0058015499999999704
+        },
+        "iterations": {
+            "count": 20,
+            "rate": 0.9938393785220239
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 60,
+            "value": 0
+        },
+        "http_reqs": {
+            "count": 60,
+            "rate": 2.9815181355660716
+        },
+        "http_req_tls_handshaking": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0
+        },
+        "http_req_connecting": {
+            "med": 0,
+            "max": 0.064789,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.0010798166666666667,
+            "min": 0
+        },
+        "http_req_sending": {
+            "p(95)": 0.01172925,
+            "avg": 0.007035000000000003,
+            "min": 0.003408,
+            "med": 0.005115,
+            "max": 0.046978,
+            "p(90)": 0.0107218
+        },
+        "http_req_waiting": {
+            "p(90)": 1.9545365,
+            "p(95)": 2.0613245,
+            "avg": 1.7249552833333333,
+            "min": 1.363728,
+            "med": 1.706093,
+            "max": 2.210511
+        },
+        "iteration_duration": {
+            "med": 1006.2824895,
+            "max": 1007.007404,
+            "p(90)": 1006.6518318,
+            "p(95)": 1006.74389965,
+            "avg": 1006.1786793499999,
+            "min": 1005.290093
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "vus_max": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "data_sent": {
+            "rate": 253.42904152311607,
+            "count": 5100
+        },
+        "data_received": {
+            "count": 273580,
+            "rate": 13594.728858802764
+        },
+        "http_req_receiving": {
+            "p(90)": 0.0556998,
+            "p(95)": 0.06815284999999999,
+            "avg": 0.041069416666666664,
+            "min": 0.018532,
+            "med": 0.0382925,
+            "max": 0.186554
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(95)": 2.1313922,
+            "avg": 1.7730597,
+            "min": 1.398521,
+            "med": 1.740413,
+            "max": 2.284172,
+            "p(90)": 2.0330849
+        },
+        "http_req_duration": {
+            "avg": 1.7730597,
+            "min": 1.398521,
+            "med": 1.740413,
+            "max": 2.284172,
+            "p(90)": 2.0330849,
+            "p(95)": 2.1313922
+        },
+        "checks": {
+            "passes": 60,
+            "fails": 0,
+            "value": 1
+        }
+    },
+    "root_group": {
+        "groups": {},
+        "checks": {
+                "owner details status is 200": {
+                    "fails": 0,
+                    "name": "owner details status is 200",
+                    "path": "::owner details status is 200",
+                    "id": "7d0cba8a8b56ac53b2a9badef21b5ce1",
+                    "passes": 20
+                },
+                "new pet form status is 200": {
+                    "name": "new pet form status is 200",
+                    "path": "::new pet form status is 200",
+                    "id": "c7ded03d4d3f90dc50e662de9c89dbbd",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "edit pet form status is 200": {
+                    "name": "edit pet form status is 200",
+                    "path": "::edit pet form status is 200",
+                    "id": "5798896d9f2312896b2511357662730f",
+                    "passes": 20,
+                    "fails": 0
+                }
+            },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+}

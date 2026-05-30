@@ -1,0 +1,148 @@
+{
+    "root_group": {
+        "groups": {},
+        "checks": {
+                "welcome status is 200": {
+                    "name": "welcome status is 200",
+                    "path": "::welcome status is 200",
+                    "id": "efd092ae0767f03af6f57c3ff30d7042",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "owners/find status is 200": {
+                    "name": "owners/find status is 200",
+                    "path": "::owners/find status is 200",
+                    "id": "7d5b9ecb4ac22b54c82da216e30ccf18",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "owners status is 200": {
+                    "name": "owners status is 200",
+                    "path": "::owners status is 200",
+                    "id": "fc6f0a177119cd6694302d395fe4121c",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "owners/1 status is 200": {
+                    "path": "::owners/1 status is 200",
+                    "id": "29f9ccc31e75711e959656b0a128f6d2",
+                    "passes": 20,
+                    "fails": 0,
+                    "name": "owners/1 status is 200"
+                }
+            },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    "metrics": {
+        "http_req_receiving": {
+            "avg": 0.21097500000000008,
+            "min": 0.025,
+            "med": 0.1985,
+            "max": 0.924,
+            "p(90)": 0.3741,
+            "p(95)": 0.5658499999999999
+        },
+        "http_req_connecting": {
+            "avg": 0.0072875,
+            "min": 0,
+            "med": 0,
+            "max": 0.583,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "http_req_blocked": {
+            "min": 0.002,
+            "med": 0.009,
+            "max": 1.456,
+            "p(90)": 0.02010000000000001,
+            "p(95)": 0.02505,
+            "avg": 0.031062499999999955
+        },
+        "data_received": {
+            "count": 306520,
+            "rate": 14953.578145568974
+        },
+        "iteration_duration": {
+            "avg": 1024.6905522499999,
+            "min": 1015.9265,
+            "med": 1025.2771874999999,
+            "max": 1027.079584,
+            "p(90)": 1026.9179714,
+            "p(95)": 1026.97104555
+        },
+        "http_req_sending": {
+            "avg": 0.04277499999999999,
+            "min": 0.006,
+            "med": 0.026,
+            "max": 0.745,
+            "p(90)": 0.058,
+            "p(95)": 0.0672
+        },
+        "http_req_waiting": {
+            "min": 1.656,
+            "med": 5.05,
+            "max": 10.036,
+            "p(90)": 8.869400000000002,
+            "p(95)": 9.7387,
+            "avg": 5.241512500000001
+        },
+        "data_sent": {
+            "count": 6100,
+            "rate": 297.58849891677784
+        },
+        "iterations": {
+            "count": 20,
+            "rate": 0.975699996448452
+        },
+        "http_req_duration": {
+            "max": 10.31,
+            "p(90)": 9.111700000000003,
+            "p(95)": 9.8632,
+            "avg": 5.495262499999998,
+            "min": 1.69,
+            "med": 5.4135
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 5.495262499999998,
+            "min": 1.69,
+            "med": 5.4135,
+            "max": 10.31,
+            "p(90)": 9.111700000000003,
+            "p(95)": 9.8632
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 80,
+            "value": 0
+        },
+        "http_reqs": {
+            "count": 80,
+            "rate": 3.902799985793808
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "checks": {
+            "passes": 80,
+            "fails": 0,
+            "value": 1
+        },
+        "vus_max": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        }
+    }
+}
