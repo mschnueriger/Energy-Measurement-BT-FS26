@@ -1,0 +1,141 @@
+{
+    "root_group": {
+        "checks": {
+            "owner details status is 200": {
+                "name": "owner details status is 200",
+                "path": "::owner details status is 200",
+                "id": "7d0cba8a8b56ac53b2a9badef21b5ce1",
+                "passes": 20,
+                "fails": 0
+            },
+            "new pet form status is 200": {
+                "path": "::new pet form status is 200",
+                "id": "c7ded03d4d3f90dc50e662de9c89dbbd",
+                "passes": 20,
+                "fails": 0,
+                "name": "new pet form status is 200"
+            },
+            "edit pet form status is 200": {
+                "id": "5798896d9f2312896b2511357662730f",
+                "passes": 20,
+                "fails": 0,
+                "name": "edit pet form status is 200",
+                "path": "::edit pet form status is 200"
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {}
+    },
+    "metrics": {
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 60,
+            "value": 0
+        },
+        "data_received": {
+            "count": 273580,
+            "rate": 13373.22282150994
+        },
+        "http_req_waiting": {
+            "p(90)": 11.4999947,
+            "p(95)": 12.44823095,
+            "avg": 7.0486041666666654,
+            "min": 3.567231,
+            "med": 7.030241,
+            "max": 14.493174
+        },
+        "http_req_sending": {
+            "avg": 0.019235033333333332,
+            "min": 0.006848,
+            "med": 0.011252,
+            "max": 0.04734,
+            "p(90)": 0.03752320000000001,
+            "p(95)": 0.039924049999999996
+        },
+        "iteration_duration": {
+            "p(90)": 1033.7951764,
+            "p(95)": 1035.42699155,
+            "avg": 1022.8123322500002,
+            "min": 1015.320086,
+            "med": 1019.804852,
+            "max": 1036.991538
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(95)": 12.95953815,
+            "avg": 7.277569733333335,
+            "min": 3.755822,
+            "med": 7.195843,
+            "max": 15.087336,
+            "p(90)": 11.9320697
+        },
+        "http_req_tls_handshaking": {
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0
+        },
+        "http_req_receiving": {
+            "avg": 0.20973053333333336,
+            "min": 0.078011,
+            "med": 0.180729,
+            "max": 0.598006,
+            "p(90)": 0.4361641000000001,
+            "p(95)": 0.5198705499999999
+        },
+        "iterations": {
+            "count": 20,
+            "rate": 0.9776462330221464
+        },
+        "http_reqs": {
+            "count": 60,
+            "rate": 2.932938699066439
+        },
+        "http_req_duration": {
+            "max": 15.087336,
+            "p(90)": 11.9320697,
+            "p(95)": 12.95953815,
+            "avg": 7.277569733333335,
+            "min": 3.755822,
+            "med": 7.195843
+        },
+        "data_sent": {
+            "count": 5100,
+            "rate": 249.29978942064733
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "checks": {
+            "passes": 60,
+            "fails": 0,
+            "value": 1
+        },
+        "vus_max": {
+            "max": 1,
+            "value": 1,
+            "min": 1
+        },
+        "http_req_connecting": {
+            "avg": 0.0011107666666666665,
+            "min": 0,
+            "med": 0,
+            "max": 0.066646,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_blocked": {
+            "p(90)": 0.012305,
+            "p(95)": 0.014052749999999998,
+            "avg": 0.00984736666666667,
+            "min": 0.002144,
+            "med": 0.004243,
+            "max": 0.209345
+        }
+    }
+}

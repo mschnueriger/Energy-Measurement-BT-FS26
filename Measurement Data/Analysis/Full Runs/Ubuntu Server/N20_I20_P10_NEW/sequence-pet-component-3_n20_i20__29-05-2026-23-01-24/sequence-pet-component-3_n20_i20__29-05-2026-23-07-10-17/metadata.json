@@ -1,0 +1,13 @@
+{
+  "runId": "sequence-pet-component-3_n20_i20__29-05-2026-23-07-10-17",
+  "scenarioName": "sequence-pet-component-3.js",
+  "scenarioFile": "/home/ZHAW/Energy-Measurement-BT-FS26/scenarios/Unit Test Scenarios/Component Tests/sequence-pet-component-3.js",
+  "startedAt": 1780096030518,
+  "finishedAt": 1780096051130,
+  "appPort": 8080,
+  "appPid": 2512870,
+  "joularCoreCsv": "/home/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-29-22-03-39/sequence-pet-component-3_n20_i20__29-05-2026-23-01-24/sequence-pet-component-3_n20_i20__29-05-2026-23-07-10-17/joularcore.csv",
+  "k6SummaryJson": "/home/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-29-22-03-39/sequence-pet-component-3_n20_i20__29-05-2026-23-01-24/sequence-pet-component-3_n20_i20__29-05-2026-23-07-10-17/k6-summary.json",
+  "k6StdoutLog": "/home/ZHAW/Energy-Measurement-BT-FS26/build/measurements/2026-05-29-22-03-39/sequence-pet-component-3_n20_i20__29-05-2026-23-01-24/sequence-pet-component-3_n20_i20__29-05-2026-23-07-10-17/k6-stdout.log",
+  "error": null
+}

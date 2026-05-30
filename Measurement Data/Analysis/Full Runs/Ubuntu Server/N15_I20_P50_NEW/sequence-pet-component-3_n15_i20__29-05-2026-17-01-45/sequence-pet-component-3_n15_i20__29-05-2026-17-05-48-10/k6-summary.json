@@ -1,0 +1,141 @@
+{
+    "root_group": {
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "owner details status is 200": {
+                    "name": "owner details status is 200",
+                    "path": "::owner details status is 200",
+                    "id": "7d0cba8a8b56ac53b2a9badef21b5ce1",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "new pet form status is 200": {
+                    "name": "new pet form status is 200",
+                    "path": "::new pet form status is 200",
+                    "id": "c7ded03d4d3f90dc50e662de9c89dbbd",
+                    "passes": 20,
+                    "fails": 0
+                },
+                "edit pet form status is 200": {
+                    "passes": 20,
+                    "fails": 0,
+                    "name": "edit pet form status is 200",
+                    "path": "::edit pet form status is 200",
+                    "id": "5798896d9f2312896b2511357662730f"
+                }
+            },
+        "name": "",
+        "path": ""
+    },
+    "metrics": {
+        "iterations": {
+            "count": 20,
+            "rate": 0.9794180155577676
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "data_sent": {
+            "count": 5100,
+            "rate": 249.75159396723075
+        },
+        "iteration_duration": {
+            "min": 1015.461316,
+            "med": 1019.9431744999999,
+            "max": 1029.986866,
+            "p(90)": 1027.0496454000001,
+            "p(95)": 1027.2566505500001,
+            "avg": 1020.9613931
+        },
+        "data_received": {
+            "count": 273580,
+            "rate": 13397.459034814703
+        },
+        "http_req_duration": {
+            "avg": 6.6240089833333355,
+            "min": 2.624232,
+            "med": 6.5591065,
+            "max": 13.472672,
+            "p(90)": 9.8885641,
+            "p(95)": 10.19259595
+        },
+        "http_req_connecting": {
+            "min": 0,
+            "med": 0,
+            "max": 0.106151,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.0017691833333333333
+        },
+        "vus_max": {
+            "min": 1,
+            "max": 1,
+            "value": 1
+        },
+        "http_req_sending": {
+            "p(90)": 0.03852560000000001,
+            "p(95)": 0.04417445,
+            "avg": 0.02043291666666667,
+            "min": 0.005311,
+            "med": 0.0179355,
+            "max": 0.053034
+        },
+        "http_req_waiting": {
+            "avg": 6.424296900000001,
+            "min": 2.496623,
+            "med": 6.3891965,
+            "max": 13.242097,
+            "p(90)": 9.3721492,
+            "p(95)": 9.77127515
+        },
+        "checks": {
+            "passes": 60,
+            "fails": 0,
+            "value": 1
+        },
+        "http_reqs": {
+            "count": 60,
+            "rate": 2.9382540466733027
+        },
+        "http_req_blocked": {
+            "max": 0.270239,
+            "p(90)": 0.0126566,
+            "p(95)": 0.01420815,
+            "avg": 0.01100716666666667,
+            "min": 0.001906,
+            "med": 0.0062039999999999994
+        },
+        "http_req_receiving": {
+            "min": 0.051784,
+            "med": 0.1331745,
+            "max": 0.492242,
+            "p(90)": 0.40754270000000004,
+            "p(95)": 0.47522705,
+            "avg": 0.17927916666666663
+        },
+        "http_req_tls_handshaking": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 6.5591065,
+            "max": 13.472672,
+            "p(90)": 9.8885641,
+            "p(95)": 10.19259595,
+            "avg": 6.6240089833333355,
+            "min": 2.624232
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 60,
+            "value": 0
+        }
+    }
+}
