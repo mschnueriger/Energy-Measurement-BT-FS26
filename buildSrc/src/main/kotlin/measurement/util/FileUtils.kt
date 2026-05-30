@@ -1,6 +1,7 @@
 package measurement.util
 
 import java.io.File
+import kotlin.math.max
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.time.LocalDateTime
@@ -27,6 +28,15 @@ object FileUtils {
         val file = File(path)
         ensureDir(file.parent ?: "/tmp")
         file.writeText(content)
+    }
+
+    fun tail(file: File, maxLines: Int = 200): List<String> {
+        if (!file.exists() || !file.isFile) {
+            return emptyList()
+        }
+        val allLines = file.readLines()
+        val fromIndex = max(0, allLines.size - maxLines)
+        return allLines.subList(fromIndex, allLines.size)
     }
 
     fun readString(path: String): String {

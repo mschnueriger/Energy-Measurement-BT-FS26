@@ -8,6 +8,7 @@ import measurement.model.MeasurementConfig
 import measurement.model.RunLayout
 import measurement.util.FileUtils
 import measurement.util.HttpUtils
+import measurement.util.StartupDiagnostics
 import java.io.File
 import java.lang.System.currentTimeMillis
 
@@ -48,8 +49,14 @@ class MeasurementRunner(
                     pollIntervalMillis = 500
                 ) ?: throw IllegalStateException("Unable to determine Petclinic PID listening on port ${config.appPort}")
             } catch (e: Exception) {
-                writeStartupFailureMetadata(scenarioDir, scenarioName, repetitions, e.message)
-                throw IllegalStateException("Failed to start application", e)
+                val diagnostics = StartupDiagnostics.buildStartupFailureMessage(
+                    port = config.appPort,
+                    logFile = appLog,
+                    preExisting = preExisting,
+                    timeoutMillis = config.appStartupTimeoutMillis
+                )
+                writeStartupFailureMetadata(scenarioDir, scenarioName, repetitions, diagnostics)
+                throw IllegalStateException(diagnostics, e)
             }
 
             appRunner.setDiscoveredPid(pid)
@@ -90,4 +97,5 @@ class MeasurementRunner(
         }
         FileUtils.writeJson(layout.metadataJson.absolutePath, metadata)
     }
+
 }
