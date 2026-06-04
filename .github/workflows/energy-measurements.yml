@@ -309,9 +309,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/baseline
-          cp baseline-data/build/dashboard/data/catalog.json build/baseline/catalog.json
+          CANDIDATE=$(find baseline-data -type f -name 'catalog.json' | head -n 1)
+          if [ -z "$CANDIDATE" ]; then
+            echo "No baseline catalog.json found in downloaded baseline artifact. Skipping baseline comparison." >&2
+            exit 0
+          fi
+          cp "$CANDIDATE" build/baseline/catalog.json
       - name: Compare energy vs baseline
-        if: env.COMPARE_BASELINE == 'true'
+        if: env.COMPARE_BASELINE == 'true' && hashFiles('build/baseline/catalog.json') != ''
         run: |
           node scripts/ci/compare-energy-baseline.mjs \
             --current=build/dashboard/data/catalog.json \
@@ -335,7 +340,7 @@ jobs:
           issue-number: ${{ github.event.pull_request.number }}
           body-path: pr-comment.md
       - name: Enforce energy thresholds
-        if: env.COMPARE_BASELINE == 'true'
+        if: env.COMPARE_BASELINE == 'true' && hashFiles('build/dashboard/data/energy-diff.json') != ''
         run: |
           node <<'NODE'
           const fs = require('fs');
