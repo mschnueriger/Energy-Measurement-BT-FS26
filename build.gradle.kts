@@ -2,7 +2,7 @@ import org.gradle.api.Task
 import org.gradle.api.tasks.Exec
 import tasks.BuildJoularCoreTask
 import tasks.RunMeasuredScenarioTask
-import tasks.RunScenarioMatrixTask
+import tasks.RunAllScenariosTask
 import tasks.RunJoularCoreAnalyzerTask
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -84,23 +84,23 @@ baseRunMeasuredScenarioTask.configure {
     dependsOn(petclinicBootJar)
 }
 
-tasks.register<RunScenarioMatrixTask>("runScenarioMatrix") {
+tasks.register<RunAllScenariosTask>("runAllScenariosBatch") {
     if (shouldBuildJoularCore) {
         dependsOn("buildJoularCore")
     }
     group = "Energy Measurement"
-    description = "Run every scenario described in a JSON matrix (one Gradle invocation)."
+    description = "Run all scenarios in a single Gradle invocation using direct scenario discovery."
     dependsOn(petclinicBootJar)
-    scenarioMatrixFile.set(layout.projectDirectory.file(providers.gradleProperty("scenarioMatrixFile").get()))
+    scenariosDir.set(layout.projectDirectory.dir("scenarios"))
     petclinicDir.set(layout.projectDirectory.dir("spring-petclinic"))
     resultsRootDir.set(layout.buildDirectory.dir("measurements"))
     joularCoreExecutablePath.set(joularCoreExecutablePathProvider)
     project.findProperty("scenarioBasePort")?.toString()?.toIntOrNull()?.let { scenarioBasePort.set(it) }
     project.findProperty("appStartupTimeoutMillis")?.toString()?.toLongOrNull()?.let { appStartupTimeoutMillis.set(it) }
     project.findProperty("prewarmIterations")?.toString()?.toIntOrNull()?.let { prewarmIterations.set(it) }
-    project.findProperty("prewarmDurationSeconds")?.toString()?.toIntOrNull()?.let { prewarmDurationSeconds.set(it) }
     project.findProperty("sharedApp")?.toString()?.toBooleanStrictOrNull()?.let { sharedApplication.set(it) }
     project.findProperty("resetStrategy")?.toString()?.let { resetStrategyId.set(it) }
+    project.findProperty("scenarioLimit")?.toString()?.toIntOrNull()?.let { scenarioLimit.set(it) }
 }
 
 tasks.register<RunJoularCoreAnalyzerTask>("runJoularCoreAnalyzer") {

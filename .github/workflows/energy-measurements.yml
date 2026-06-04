@@ -7,9 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       scenario_glob:
-        description: 'Optional glob (e.g., scenarios/**/owners*.js) to limit the matrix'
+        description: 'Reserved for later reintroduction of targeted scenario filtering'
         required: false
         default: ''
+      scenario_limit:
+        description: 'Temporary cap for faster CI runs (default: 4)'
+        required: false
+        default: '4'
       reset_strategy:
         description: 'Reset strategy id for shared application mode (default: noop)'
         required: false
@@ -42,29 +46,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  determine-scenarios:
-    runs-on: self-hosted
-    outputs:
-      matrix: ${{ steps.matrix.outputs.matrix }}
-    env:
-      SCENARIO_GLOB: ${{ github.event.inputs.scenario_glob || '' }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - id: matrix
-        run: |
-          EXTRA_ARGS=""
-          if [ -n "$SCENARIO_GLOB" ]; then
-            EXTRA_ARGS="--glob=$SCENARIO_GLOB"
-          fi
-          MATRIX=$(node scripts/materialize-scenario-matrix.mjs $EXTRA_ARGS)
-          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
-
   build-tools:
     runs-on: self-hosted
-    needs: determine-scenarios
     outputs:
       joularcore: ${{ steps.locate.outputs.path }}
       gradle_state_present: ${{ steps.archive-gradle-state.outputs.present }}
@@ -154,7 +137,7 @@ jobs:
 
   run-scenarios:
     runs-on: self-hosted
-    needs: [ determine-scenarios, build-tools ]
+    needs: build-tools
     env:
       K6_TOKENS: ${{ secrets.K6_TOKENS }}
     steps:
@@ -193,34 +176,27 @@ jobs:
         uses: grafana/setup-k6-action@v1
         with:
           version: v0.49.0
-      - name: Persist scenario matrix
-        env:
-          SCENARIO_MATRIX: ${{ needs.determine-scenarios.outputs.matrix }}
-        run: |
-          set -euo pipefail
-          if [ -z "${SCENARIO_MATRIX:-}" ] || [ "$SCENARIO_MATRIX" = "[]" ]; then
-            echo "No scenarios materialized; skipping."
-            exit 0
-          fi
-          mkdir -p build
-          printf '%s\n' "$SCENARIO_MATRIX" > build/scenario-matrix.json
       - name: Run all scenarios sequentially
         run: |
           set -euo pipefail
-          if [ ! -s build/scenario-matrix.json ]; then
-            echo "No scenarios materialized; skipping."
-            exit 0
-          fi
-
           rm -rf build/measurements
 
-          ./gradlew runScenarioMatrix \
-            -PscenarioMatrixFile="${{ github.workspace }}/build/scenario-matrix.json" \
+          ./gradlew runAllScenariosBatch \
             -PjoularCoreExecutablePath="${{ github.workspace }}/build/tools/joularcore-dist/joularcore" \
             -PappStartupTimeoutMillis=300000 \
+            -PscenarioLimit=${{ inputs.scenario_limit || '4' }} \
             -PsharedApp=true \
             -PresetStrategy=${{ inputs.reset_strategy || 'noop' }} \
             --console=plain
+      - name: Verify measurement output exists
+        run: |
+          set -euo pipefail
+          COUNT=$(find build/measurements -type f -name 'metadata.json' | wc -l | tr -d ' ')
+          if [ "$COUNT" -eq 0 ]; then
+            echo "No measurement metadata.json files were produced under build/measurements." >&2
+            exit 1
+          fi
+          echo "Verified $COUNT measurement metadata files."
       - name: Upload measurements batch
         uses: actions/upload-artifact@v4
         with:
