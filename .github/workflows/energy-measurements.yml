@@ -96,21 +96,7 @@ jobs:
           cd spring-petclinic
           ./gradlew bootJar --no-daemon --console=plain
       - id: locate
-        run: |
-          JPATH=$(find "$PWD/build/tools" -type f -name 'joularcore' -perm -111 | head -n 1)
-          if [ -z "$JPATH" ]; then
-            echo "Failed to locate joularcore binary" >&2
-            exit 1
-          fi
-          DEST="$PWD/build/tools/joularcore-dist"
-          mkdir -p "$DEST"
-          if [ "$JPATH" != "$DEST/joularcore" ]; then
-            cp "$JPATH" "$DEST/joularcore"
-          else
-            echo "Using cached JoularCore binary"
-          fi
-          chmod +x "$DEST/joularcore"
-          echo "path=build/tools/joularcore-dist/joularcore" >> "$GITHUB_OUTPUT"
+        run: bash scripts/ci/locate-joularcore.sh
       - name: Upload JoularCore binary
         uses: actions/upload-artifact@v4
         with:
@@ -118,16 +104,7 @@ jobs:
           path: build/tools/joularcore-dist
       - name: Stage Petclinic jar
         id: stage-petclinic
-        run: |
-          set -euo pipefail
-          SRC=$(find spring-petclinic/build/libs -maxdepth 1 -name '*.jar' | head -n 1)
-          if [ -z "$SRC" ]; then
-            echo "Unable to locate Petclinic boot jar" >&2
-            exit 1
-          fi
-          mkdir -p spring-petclinic/build/libs
-          cp "$SRC" spring-petclinic/build/libs/petclinic.jar
-          echo "path=spring-petclinic/build/libs/petclinic.jar" >> "$GITHUB_OUTPUT"
+        run: bash scripts/ci/stage-petclinic-jar.sh
       - name: Upload Petclinic jar
         uses: actions/upload-artifact@v4
         with:
@@ -200,14 +177,7 @@ jobs:
             -PsharedApp=true \
             --console=plain
       - name: Verify measurement output exists
-        run: |
-          set -euo pipefail
-          COUNT=$(find build/measurements -type f -name 'metadata.json' | wc -l | tr -d ' ')
-          if [ "$COUNT" -eq 0 ]; then
-            echo "No measurement metadata.json files were produced under build/measurements." >&2
-            exit 1
-          fi
-          echo "Verified $COUNT measurement metadata files."
+        run: bash scripts/ci/verify-measurement-output.sh
       - name: Upload measurements batch
         uses: actions/upload-artifact@v4
         with:
@@ -233,65 +203,24 @@ jobs:
         with:
           path: artifacts
       - name: Assemble measurement folders
-        run: |
-          mkdir -p build/measurements
-          shopt -s nullglob
-          for dir in artifacts/*; do
-            if [ -d "$dir/build/measurements" ]; then
-              rsync -a "$dir/build/measurements/" build/measurements/
-            fi
-          done
+        run: bash scripts/ci/assemble-measurement-folders.sh
       - name: Generate catalog
         run: |
           node scripts/collect-measurements.mjs --input=build/measurements --output=build/dashboard/data --commit=${{ github.sha }}
       - name: Locate latest baseline
         if: env.COMPARE_BASELINE == 'true'
         id: locate-baseline
-        uses: actions/github-script@v7
         env:
           BASELINE_BRANCH: ${{ env.BASELINE_BRANCH }}
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const baselineBranch = process.env.BASELINE_BRANCH || 'main';
-            const response = await github.rest.actions.listWorkflowRuns({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              workflow_id: 'energy-measurements.yml',
-              branch: baselineBranch,
-              status: 'success',
-              per_page: 1
-            });
-            const run = response.data.workflow_runs?.[0];
-            if (!run) {
-              core.warning(`No successful baseline run found on ${baselineBranch}. Comparator will fall back to empty baseline.`);
-              core.setOutput('run_id', '');
-            } else {
-              core.info(`Using baseline run ${run.id} (${run.head_sha}) from ${baselineBranch}`);
-              core.setOutput('run_id', String(run.id));
-            }
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/ci/locate-baseline-run.mjs
       - name: Inspect baseline artifacts
         if: env.COMPARE_BASELINE == 'true' && steps.locate-baseline.outputs.run_id != ''
         id: inspect-baseline
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const runId = Number(${{ steps.locate-baseline.outputs.run_id }});
-            const artifacts = await github.rest.actions.listWorkflowRunArtifacts({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              run_id: runId,
-              per_page: 100
-            });
-            const match = artifacts.data.artifacts.find(artifact => artifact.name === 'dashboard-data');
-            if (!match) {
-              core.setOutput('has_dashboard', 'false');
-              core.setOutput('artifact_id', '');
-            } else {
-              core.setOutput('has_dashboard', 'true');
-              core.setOutput('artifact_id', String(match.id));
-            }
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASELINE_RUN_ID: ${{ steps.locate-baseline.outputs.run_id }}
+        run: node scripts/ci/inspect-baseline-artifacts.mjs
       - name: Fail when baseline artifact missing
         if: env.COMPARE_BASELINE == 'true' && steps.locate-baseline.outputs.run_id != '' && steps.inspect-baseline.outputs.has_dashboard != 'true'
         run: |
@@ -309,15 +238,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Prepare baseline catalog
         if: env.COMPARE_BASELINE == 'true'
-        run: |
-          set -euo pipefail
-          mkdir -p build/baseline
-          CANDIDATE=$(find baseline-data -type f -name 'catalog.json' | head -n 1)
-          if [ -z "$CANDIDATE" ]; then
-            echo "No baseline catalog.json found in downloaded baseline artifact. Skipping baseline comparison." >&2
-            exit 0
-          fi
-          cp "$CANDIDATE" build/baseline/catalog.json
+        run: bash scripts/ci/prepare-baseline-catalog.sh
       - name: Compare energy vs baseline
         if: env.COMPARE_BASELINE == 'true' && hashFiles('build/baseline/catalog.json') != ''
         run: |
@@ -332,10 +253,7 @@ jobs:
         run: node scripts/ci/pr-measurement-comment.mjs --catalog=build/dashboard/data/catalog.json --commit=${{ github.sha }} --output=pr-comment.md --limit=15
       - name: Attach energy diff to PR comment
         if: (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && (github.event_name != 'workflow_dispatch' || github.event.inputs.create_pr_comment != 'false')
-        run: |
-          if [ -f build/dashboard/data/energy-diff.md ]; then
-            printf '\n\n%s\n' "$(cat build/dashboard/data/energy-diff.md)" >> pr-comment.md
-          fi
+        run: bash scripts/ci/attach-energy-diff-to-pr-comment.sh
       - name: Comment with measurement summary
         if: github.event_name == 'pull_request' && (github.event_name != 'workflow_dispatch' || github.event.inputs.create_pr_comment != 'false')
         uses: peter-evans/create-or-update-comment@v4
@@ -344,12 +262,7 @@ jobs:
           body-path: pr-comment.md
       - name: Print measurement summary for manual runs
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.create_pr_comment != 'false'
-        run: |
-          if [ -f pr-comment.md ]; then
-            cat pr-comment.md
-          else
-            echo "No measurement summary generated."
-          fi
+        run: bash scripts/ci/print-measurement-summary.sh
       - name: Upload dashboard data
         if: always()
         uses: actions/upload-artifact@v4
