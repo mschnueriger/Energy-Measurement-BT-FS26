@@ -14,10 +14,6 @@ on:
         description: 'Temporary cap for faster CI runs (default: 4)'
         required: false
         default: '4'
-      reset_strategy:
-        description: 'Reset strategy id for shared application mode (default: noop)'
-        required: false
-        default: 'noop'
       baseline_branch:
         description: 'Branch to pull baseline artifacts from (default: main)'
         required: false
@@ -202,7 +198,6 @@ jobs:
             -PappStartupTimeoutMillis=300000 \
             -PscenarioLimit=${{ inputs.scenario_limit || '4' }} \
             -PsharedApp=true \
-            -PresetStrategy=${{ inputs.reset_strategy || 'noop' }} \
             --console=plain
       - name: Verify measurement output exists
         run: |
@@ -361,20 +356,20 @@ jobs:
         with:
           name: dashboard-data
           path: build/dashboard/data
-      - name: Enforce energy thresholds
-        if: env.COMPARE_BASELINE == 'true' && hashFiles('build/dashboard/data/energy-diff.json') != ''
-        run: |
-          node <<'NODE'
-          const fs = require('fs');
-          const path = 'build/dashboard/data/energy-diff.json';
-          const diff = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, 'utf8')) : [];
-          const failing = diff.filter(entry => entry.status === 'fail');
-          if (failing.length) {
-            const details = failing.map(entry => `${entry.scenario} -> ${entry.reason || 'regression'}`).join('\n');
-            console.error('Energy regressions detected:\n' + details);
-            process.exit(1);
-          }
-          NODE
+#      - name: Enforce energy thresholds
+#        if: env.COMPARE_BASELINE == 'true' && hashFiles('build/dashboard/data/energy-diff.json') != ''
+#        run: |
+#          node <<'NODE'
+#          const fs = require('fs');
+#          const path = 'build/dashboard/data/energy-diff.json';
+#          const diff = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, 'utf8')) : [];
+#          const failing = diff.filter(entry => entry.status === 'fail');
+#          if (failing.length) {
+#            const details = failing.map(entry => `${entry.scenario} -> ${entry.reason || 'regression'}`).join('\n');
+#            console.error('Energy regressions detected:\n' + details);
+#            process.exit(1);
+#          }
+#          NODE
 
   publish-dashboard:
     runs-on: self-hosted

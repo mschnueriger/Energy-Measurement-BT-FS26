@@ -71,8 +71,7 @@ class ScenarioExecutorTest {
             iterations = 3,
             prewarmIterations = 1,
             testRepetitions = 2,
-            sharedApplication = true,
-            resetStrategyId = "noop"
+            sharedApplication = true
         )
 
         val context = RunningApplicationContext(

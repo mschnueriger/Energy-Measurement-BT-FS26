@@ -40,9 +40,6 @@ abstract class RunAllScenariosTask : DefaultTask() {
     val sharedApplication: Property<Boolean> = project.objects.property(Boolean::class.java).convention(false)
 
     @get:Input
-    val resetStrategyId: Property<String> = project.objects.property(String::class.java).convention("noop")
-
-    @get:Input
     val scenarioLimit: Property<Int> = project.objects.property(Int::class.java).convention(0)
 
     @TaskAction
@@ -91,8 +88,7 @@ abstract class RunAllScenariosTask : DefaultTask() {
                 iterations = defaults.iterations.takeIf { it > 0 },
                 prewarmIterations = configuredPrewarmIterations.takeIf { it > 0 },
                 testRepetitions = defaults.repetitions,
-                sharedApplication = sharedApplication.get(),
-                resetStrategyId = resetStrategyId.get()
+                sharedApplication = sharedApplication.get()
             )
         }
 

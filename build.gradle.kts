@@ -99,7 +99,6 @@ tasks.register<RunAllScenariosTask>("runAllScenariosBatch") {
     project.findProperty("appStartupTimeoutMillis")?.toString()?.toLongOrNull()?.let { appStartupTimeoutMillis.set(it) }
     project.findProperty("prewarmIterations")?.toString()?.toIntOrNull()?.let { prewarmIterations.set(it) }
     project.findProperty("sharedApp")?.toString()?.toBooleanStrictOrNull()?.let { sharedApplication.set(it) }
-    project.findProperty("resetStrategy")?.toString()?.let { resetStrategyId.set(it) }
     project.findProperty("scenarioLimit")?.toString()?.toIntOrNull()?.let { scenarioLimit.set(it) }
 }
 
