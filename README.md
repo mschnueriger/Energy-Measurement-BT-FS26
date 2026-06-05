@@ -117,7 +117,7 @@ Useful properties for [`runAllScenariosBatch`](build.gradle.kts:87):
 
 Measured output is written under [`build/measurements`](build/measurements).
 
-The published energy measurement dashboard is available at <https://mschnueriger.github.io/Energy-Measurement-BT-FS26/>.
+The published [Energy Measurement Dashboard](https://mschnueriger.github.io/Energy-Measurement-BT-FS26/) is available online.
 
 A scenario batch directory uses the pattern:
 
