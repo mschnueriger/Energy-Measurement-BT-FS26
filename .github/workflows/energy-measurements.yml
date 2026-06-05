@@ -339,6 +339,12 @@ jobs:
         with:
           issue-number: ${{ github.event.pull_request.number }}
           body-path: pr-comment.md
+      - name: Upload dashboard data
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-data
+          path: build/dashboard/data
       - name: Enforce energy thresholds
         if: env.COMPARE_BASELINE == 'true' && hashFiles('build/dashboard/data/energy-diff.json') != ''
         run: |
@@ -353,11 +359,6 @@ jobs:
             process.exit(1);
           }
           NODE
-      - name: Upload dashboard data
-        uses: actions/upload-artifact@v4
-        with:
-          name: dashboard-data
-          path: build/dashboard/data
 
   publish-dashboard:
     runs-on: self-hosted
