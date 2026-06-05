@@ -7,13 +7,33 @@ on:
   workflow_dispatch:
     inputs:
       scenario_glob:
-        description: 'Optional glob (e.g., scenarios/**/owners*.js) to limit the matrix'
+        description: 'Reserved for later reintroduction of targeted scenario filtering'
         required: false
         default: ''
-      reset_strategy:
-        description: 'Reset strategy id for shared application mode (default: noop)'
+      scenario_limit:
+        description: 'Optional cap for faster CI runs (default: 0 = all scenarios)'
         required: false
-        default: 'noop'
+        default: '0'
+      baseline_branch:
+        description: 'Branch to pull baseline artifacts from (default: main)'
+        required: false
+        default: 'main'
+      compare_baseline:
+        description: 'Set to false when seeding a baseline run without comparisons'
+        required: false
+        default: 'true'
+      publish_dashboard:
+        description: 'Publish dashboard/pages output'
+        required: false
+        default: 'false'
+      create_pr_comment:
+        description: 'Create PR comment when possible / print manual summary output'
+        required: false
+        default: 'true'
+
+env:
+  BASELINE_BRANCH: ${{ github.event.inputs.baseline_branch || vars.ENERGY_BASELINE_BRANCH || 'main' }}
+  COMPARE_BASELINE: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && (github.event.inputs.compare_baseline == '' || github.event.inputs.compare_baseline == 'true')) }}
 
 permissions:
   contents: read
@@ -30,29 +50,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  determine-scenarios:
-    runs-on: self-hosted
-    outputs:
-      matrix: ${{ steps.matrix.outputs.matrix }}
-    env:
-      SCENARIO_GLOB: ${{ github.event.inputs.scenario_glob || '' }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - id: matrix
-        run: |
-          EXTRA_ARGS=""
-          if [ -n "$SCENARIO_GLOB" ]; then
-            EXTRA_ARGS="--glob=$SCENARIO_GLOB"
-          fi
-          MATRIX=$(node scripts/materialize-scenario-matrix.mjs $EXTRA_ARGS)
-          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
-
   build-tools:
     runs-on: self-hosted
-    needs: determine-scenarios
     outputs:
       joularcore: ${{ steps.locate.outputs.path }}
       gradle_state_present: ${{ steps.archive-gradle-state.outputs.present }}
@@ -65,6 +64,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Force Java 21 environment
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
       - name: Cache Gradle
         uses: actions/cache@v4
         with:
@@ -142,7 +145,7 @@ jobs:
 
   run-scenarios:
     runs-on: self-hosted
-    needs: [ determine-scenarios, build-tools ]
+    needs: build-tools
     env:
       K6_TOKENS: ${{ secrets.K6_TOKENS }}
     steps:
@@ -151,6 +154,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Force Java 25 environment
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
       - name: Cache Gradle
         uses: actions/cache@v4
         with:
@@ -181,34 +188,26 @@ jobs:
         uses: grafana/setup-k6-action@v1
         with:
           version: v0.49.0
-      - name: Persist scenario matrix
-        env:
-          SCENARIO_MATRIX: ${{ needs.determine-scenarios.outputs.matrix }}
-        run: |
-          set -euo pipefail
-          if [ -z "${SCENARIO_MATRIX:-}" ] || [ "$SCENARIO_MATRIX" = "[]" ]; then
-            echo "No scenarios materialized; skipping."
-            exit 0
-          fi
-          mkdir -p build
-          printf '%s\n' "$SCENARIO_MATRIX" > build/scenario-matrix.json
       - name: Run all scenarios sequentially
         run: |
           set -euo pipefail
-          if [ ! -s build/scenario-matrix.json ]; then
-            echo "No scenarios materialized; skipping."
-            exit 0
-          fi
-
           rm -rf build/measurements
 
-          ./gradlew runScenarioMatrix \
-            -PscenarioMatrixFile="${{ github.workspace }}/build/scenario-matrix.json" \
+          ./gradlew runAllScenariosBatch \
             -PjoularCoreExecutablePath="${{ github.workspace }}/build/tools/joularcore-dist/joularcore" \
             -PappStartupTimeoutMillis=300000 \
+            -PscenarioLimit=${{ inputs.scenario_limit || '0' }} \
             -PsharedApp=true \
-            -PresetStrategy=${{ inputs.reset_strategy || 'noop' }} \
             --console=plain
+      - name: Verify measurement output exists
+        run: |
+          set -euo pipefail
+          COUNT=$(find build/measurements -type f -name 'metadata.json' | wc -l | tr -d ' ')
+          if [ "$COUNT" -eq 0 ]; then
+            echo "No measurement metadata.json files were produced under build/measurements." >&2
+            exit 1
+          fi
+          echo "Verified $COUNT measurement metadata files."
       - name: Upload measurements batch
         uses: actions/upload-artifact@v4
         with:
@@ -245,25 +244,137 @@ jobs:
       - name: Generate catalog
         run: |
           node scripts/collect-measurements.mjs --input=build/measurements --output=build/dashboard/data --commit=${{ github.sha }}
+      - name: Locate latest baseline
+        if: env.COMPARE_BASELINE == 'true'
+        id: locate-baseline
+        uses: actions/github-script@v7
+        env:
+          BASELINE_BRANCH: ${{ env.BASELINE_BRANCH }}
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const baselineBranch = process.env.BASELINE_BRANCH || 'main';
+            const response = await github.rest.actions.listWorkflowRuns({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'energy-measurements.yml',
+              branch: baselineBranch,
+              status: 'success',
+              per_page: 1
+            });
+            const run = response.data.workflow_runs?.[0];
+            if (!run) {
+              core.warning(`No successful baseline run found on ${baselineBranch}. Comparator will fall back to empty baseline.`);
+              core.setOutput('run_id', '');
+            } else {
+              core.info(`Using baseline run ${run.id} (${run.head_sha}) from ${baselineBranch}`);
+              core.setOutput('run_id', String(run.id));
+            }
+      - name: Inspect baseline artifacts
+        if: env.COMPARE_BASELINE == 'true' && steps.locate-baseline.outputs.run_id != ''
+        id: inspect-baseline
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const runId = Number(${{ steps.locate-baseline.outputs.run_id }});
+            const artifacts = await github.rest.actions.listWorkflowRunArtifacts({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: runId,
+              per_page: 100
+            });
+            const match = artifacts.data.artifacts.find(artifact => artifact.name === 'dashboard-data');
+            if (!match) {
+              core.setOutput('has_dashboard', 'false');
+              core.setOutput('artifact_id', '');
+            } else {
+              core.setOutput('has_dashboard', 'true');
+              core.setOutput('artifact_id', String(match.id));
+            }
+      - name: Fail when baseline artifact missing
+        if: env.COMPARE_BASELINE == 'true' && steps.locate-baseline.outputs.run_id != '' && steps.inspect-baseline.outputs.has_dashboard != 'true'
+        run: |
+          echo "Baseline run ${{ steps.locate-baseline.outputs.run_id }} does not contain a dashboard-data artifact. Re-run the workflow on that branch to seed the baseline." >&2
+          exit 1
+      - name: Download baseline dashboard data
+        if: env.COMPARE_BASELINE == 'true' && steps.locate-baseline.outputs.run_id != '' && steps.inspect-baseline.outputs.has_dashboard == 'true'
+        id: download-baseline
+        uses: actions/download-artifact@v4
+        with:
+          name: dashboard-data
+          run-id: ${{ steps.locate-baseline.outputs.run_id }}
+          path: baseline-data
+          repository: ${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Prepare baseline catalog
+        if: env.COMPARE_BASELINE == 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p build/baseline
+          CANDIDATE=$(find baseline-data -type f -name 'catalog.json' | head -n 1)
+          if [ -z "$CANDIDATE" ]; then
+            echo "No baseline catalog.json found in downloaded baseline artifact. Skipping baseline comparison." >&2
+            exit 0
+          fi
+          cp "$CANDIDATE" build/baseline/catalog.json
+      - name: Compare energy vs baseline
+        if: env.COMPARE_BASELINE == 'true' && hashFiles('build/baseline/catalog.json') != ''
+        run: |
+          node scripts/ci/compare-energy-baseline.mjs \
+            --current=build/dashboard/data/catalog.json \
+            --baseline=build/baseline/catalog.json \
+            --thresholds=energy-thresholds.json \
+            --output-json=build/dashboard/data/energy-diff.json \
+            --output-md=build/dashboard/data/energy-diff.md
       - name: Prepare PR measurement summary
-        if: github.event_name == 'pull_request'
+        if: env.COMPARE_BASELINE == 'true'
         run: node scripts/ci/pr-measurement-comment.mjs --catalog=build/dashboard/data/catalog.json --commit=${{ github.sha }} --output=pr-comment.md --limit=15
+      - name: Attach energy diff to PR comment
+        if: (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && (github.event_name != 'workflow_dispatch' || github.event.inputs.create_pr_comment != 'false')
+        run: |
+          if [ -f build/dashboard/data/energy-diff.md ]; then
+            printf '\n\n%s\n' "$(cat build/dashboard/data/energy-diff.md)" >> pr-comment.md
+          fi
       - name: Comment with measurement summary
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && (github.event_name != 'workflow_dispatch' || github.event.inputs.create_pr_comment != 'false')
         uses: peter-evans/create-or-update-comment@v4
         with:
           issue-number: ${{ github.event.pull_request.number }}
           body-path: pr-comment.md
+      - name: Print measurement summary for manual runs
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.create_pr_comment != 'false'
+        run: |
+          if [ -f pr-comment.md ]; then
+            cat pr-comment.md
+          else
+            echo "No measurement summary generated."
+          fi
       - name: Upload dashboard data
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: dashboard-data
           path: build/dashboard/data
+#      - name: Enforce energy thresholds
+#        if: env.COMPARE_BASELINE == 'true' && hashFiles('build/dashboard/data/energy-diff.json') != ''
+#        run: |
+#          node <<'NODE'
+#          const fs = require('fs');
+#          const path = 'build/dashboard/data/energy-diff.json';
+#          const diff = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, 'utf8')) : [];
+#          const failing = diff.filter(entry => entry.status === 'fail');
+#          if (failing.length) {
+#            const details = failing.map(entry => `${entry.scenario} -> ${entry.reason || 'regression'}`).join('\n');
+#            console.error('Energy regressions detected:\n' + details);
+#            process.exit(1);
+#          }
+#          NODE
 
   publish-dashboard:
     runs-on: self-hosted
     needs: summarize
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.event.inputs.publish_dashboard == 'true')
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}

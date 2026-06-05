@@ -1,0 +1,25 @@
+{
+  "defaults": {
+    "method-tests": {
+      "meanWatts": { "percent": 5, "absolute": 0.5 },
+      "joules": { "percent": 5, "absolute": 5 },
+      "k6P95": { "percent": 5, "absolute": 10 }
+    },
+    "component-tests": {
+      "meanWatts": { "percent": 7.5, "absolute": 0.75 },
+      "joules": { "percent": 7.5, "absolute": 7.5 },
+      "k6P95": { "percent": 7.5, "absolute": 15 }
+    },
+    "end-to-end": {
+      "meanWatts": { "percent": 10, "absolute": 1.5 },
+      "joules": { "percent": 10, "absolute": 15 },
+      "k6P95": { "percent": 12.5, "absolute": 25 }
+    }
+  },
+  "overrides": {
+    "owners-list-50": {
+      "meanWatts": { "percent": 4, "absolute": 0.4 },
+      "joules": { "percent": 4, "absolute": 4 }
+    }
+  }
+}

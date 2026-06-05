@@ -6,6 +6,7 @@ import measurement.model.MeasurementConfig
 import measurement.model.RunLayout
 import measurement.util.FileUtils
 import measurement.util.HttpUtils
+import measurement.util.StartupDiagnostics
 import java.io.File
 
 internal class ScenarioBatchRunner(
@@ -47,7 +48,13 @@ internal class ScenarioBatchRunner(
 
         var context: RunningApplicationContext? = null
         try {
-            context = startApplication(first, appRunner, appLog, basePort)
+            try {
+                context = startApplication(first, appRunner, appLog, basePort)
+            } catch (e: Exception) {
+                val failureFile = File(scenarioDir, "startup-failure.txt")
+                FileUtils.writeString(failureFile.absolutePath, e.message ?: e.toString())
+                throw e
+            }
             for (config in configs) {
                 val adjusted = config.copy(appPort = context.port)
                 val scenarioSubDir = File(scenarioDir, config.scenarioFile.nameWithoutExtension)
@@ -57,7 +64,7 @@ internal class ScenarioBatchRunner(
             }
         } finally {
             try {
-                context?.applicationRunner?.stop()
+                appRunner.stop()
             } catch (_: Exception) {
             }
         }
@@ -71,9 +78,23 @@ internal class ScenarioBatchRunner(
     ): RunningApplicationContext {
         val preExisting = ApplicationRunner.findPidsListeningOnPort(port)
         appRunner.start(port)
-        HttpUtils.waitForUrl("http://localhost:$port", timeoutMillis = config.appStartupTimeoutMillis)
-        val pid = appRunner.waitUntilReady(port, preExisting, timeoutMillis = 15_000, pollIntervalMillis = 500)
-            ?: throw IllegalStateException("Unable to determine Petclinic PID on port $port")
+        val pid = try {
+            HttpUtils.waitForUrl("http://localhost:$port", timeoutMillis = config.appStartupTimeoutMillis)
+            appRunner.waitUntilReady(port, preExisting, timeoutMillis = 15_000, pollIntervalMillis = 500)
+                ?: throw IllegalStateException("Unable to determine Petclinic PID on port $port")
+        } catch (e: Exception) {
+            val diagnostics = StartupDiagnostics.buildStartupFailureMessage(
+                port = port,
+                logFile = appLog,
+                preExisting = preExisting,
+                timeoutMillis = config.appStartupTimeoutMillis
+            )
+            try {
+                appRunner.stop()
+            } catch (_: Exception) {
+            }
+            throw IllegalStateException(diagnostics, e)
+        }
         appRunner.setDiscoveredPid(pid)
         return RunningApplicationContext(appRunner, pid, port, appLog)
     }
@@ -88,9 +109,20 @@ internal class ScenarioBatchRunner(
             val preExisting = ApplicationRunner.findPidsListeningOnPort(config.appPort)
             try {
                 appRunner.start(config.appPort)
-                HttpUtils.waitForUrl("http://localhost:${config.appPort}", timeoutMillis = config.appStartupTimeoutMillis)
-                val pid = appRunner.waitUntilReady(config.appPort, preExisting, timeoutMillis = 15_000, pollIntervalMillis = 500)
-                    ?: throw IllegalStateException("Unable to determine Petclinic PID listening on port ${config.appPort}")
+                val pid = try {
+                    HttpUtils.waitForUrl("http://localhost:${config.appPort}", timeoutMillis = config.appStartupTimeoutMillis)
+                    appRunner.waitUntilReady(config.appPort, preExisting, timeoutMillis = 15_000, pollIntervalMillis = 500)
+                        ?: throw IllegalStateException("Unable to determine Petclinic PID listening on port ${config.appPort}")
+                } catch (e: Exception) {
+                    val diagnostics = StartupDiagnostics.buildStartupFailureMessage(
+                        port = config.appPort,
+                        logFile = appLog,
+                        preExisting = preExisting,
+                        timeoutMillis = config.appStartupTimeoutMillis
+                    )
+                    FileUtils.writeString(File(appLogDir, "startup-failure.txt").absolutePath, diagnostics)
+                    throw IllegalStateException(diagnostics, e)
+                }
                 appRunner.setDiscoveredPid(pid)
                 val context = RunningApplicationContext(appRunner, pid, config.appPort, appLog)
                 executor.execute(config, context, appLogDir)

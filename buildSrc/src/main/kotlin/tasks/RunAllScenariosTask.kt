@@ -6,20 +6,17 @@ import measurement.orchestration.ScenarioBatchRunner
 import measurement.orchestration.ScenarioExecutor
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
-import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
-import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
-import org.json.JSONArray
 import java.io.File
 
-abstract class RunScenarioMatrixTask : DefaultTask() {
+abstract class RunAllScenariosTask : DefaultTask() {
 
-    @get:InputFile
-    val scenarioMatrixFile: RegularFileProperty = project.objects.fileProperty()
+    @get:InputDirectory
+    val scenariosDir: DirectoryProperty = project.objects.directoryProperty()
 
     @get:InputDirectory
     val petclinicDir: DirectoryProperty = project.objects.directoryProperty()
@@ -40,22 +37,28 @@ abstract class RunScenarioMatrixTask : DefaultTask() {
     val prewarmIterations: Property<Int> = project.objects.property(Int::class.java).convention(0)
 
     @get:Input
-    val prewarmDurationSeconds: Property<Int> = project.objects.property(Int::class.java).convention(5)
-
-    @get:Input
     val sharedApplication: Property<Boolean> = project.objects.property(Boolean::class.java).convention(false)
 
     @get:Input
-    val resetStrategyId: Property<String> = project.objects.property(String::class.java).convention("noop")
+    val scenarioLimit: Property<Int> = project.objects.property(Int::class.java).convention(0)
 
     @TaskAction
-    fun runMatrix() {
-        val matrixText = scenarioMatrixFile.asFile.get().readText()
-        val matrix = JSONArray(matrixText)
+    fun runAllScenarios() {
+        val discoveredScenarioFiles = project.fileTree(scenariosDir).matching {
+            include("**/*.js")
+            exclude("**/archive/**")
+        }.files.sortedBy { it.relativeTo(project.projectDir).invariantSeparatorsPath }
 
-        if (matrix.length() == 0) {
-            logger.lifecycle("Scenario matrix empty; nothing to run.")
+        val configuredLimit = scenarioLimit.get().coerceAtLeast(0)
+        val scenarioFiles = if (configuredLimit > 0) discoveredScenarioFiles.take(configuredLimit) else discoveredScenarioFiles
+
+        if (scenarioFiles.isEmpty()) {
+            logger.lifecycle("No scenario files found under ${scenariosDir.asFile.get().relativeTo(project.projectDir)}")
             return
+        }
+
+        if (configuredLimit > 0 && scenarioFiles.size < discoveredScenarioFiles.size) {
+            logger.lifecycle("Scenario limit active: running ${scenarioFiles.size} of ${discoveredScenarioFiles.size} discovered scenarios")
         }
 
         val petclinicDirFile = petclinicDir.asFile.get()
@@ -64,38 +67,32 @@ abstract class RunScenarioMatrixTask : DefaultTask() {
         val basePort = scenarioBasePort.get()
         val startupTimeout = appStartupTimeoutMillis.get()
         val configuredPrewarmIterations = prewarmIterations.get()
-        val configuredPrewarmDuration = prewarmDurationSeconds.get()
-        val normalizedPrewarmDuration = if (configuredPrewarmDuration > 0) configuredPrewarmDuration else 1
 
-        val configs = mutableListOf<MeasurementConfig>()
-        for (index in 0 until matrix.length()) {
-            val scenarioObj = matrix.getJSONObject(index)
-            val scenarioPath = scenarioObj.getString("path")
-            val scenarioFile = project.layout.projectDirectory.file(scenarioPath).asFile
-            val iterations = scenarioObj.optInt("iterations", 0)
-            val repetitions = scenarioObj.optInt("repetitions", 1).coerceAtLeast(1)
-            val slug = scenarioObj.optString("slug", scenarioFile.nameWithoutExtension)
+        val configs = scenarioFiles.mapIndexed { index, scenarioFile ->
+            val relativePath = scenarioFile.relativeTo(project.projectDir).invariantSeparatorsPath
+            val defaults = classify(relativePath)
             val appPort = basePort + index
 
-            logger.lifecycle("Running scenario $slug on port $appPort (repetitions=$repetitions, iterations=$iterations)")
-            val config = MeasurementConfig(
+            logger.lifecycle(
+                "Running scenario ${scenarioFile.nameWithoutExtension} on port $appPort " +
+                    "(repetitions=${defaults.repetitions}, iterations=${defaults.iterations})"
+            )
+
+            MeasurementConfig(
                 petclinicDir = petclinicDirFile,
                 scenarioFile = scenarioFile,
                 appPort = appPort,
                 joularCoreExecutablePath = joularPath,
                 resultsRootDir = resultsDir,
                 appStartupTimeoutMillis = startupTimeout,
-                iterations = iterations.takeIf { it > 0 },
+                iterations = defaults.iterations.takeIf { it > 0 },
                 prewarmIterations = configuredPrewarmIterations.takeIf { it > 0 },
-                testRepetitions = repetitions,
-                sharedApplication = sharedApplication.get(),
-                resetStrategyId = resetStrategyId.get()
+                testRepetitions = defaults.repetitions,
+                sharedApplication = sharedApplication.get()
             )
-            configs.add(config)
         }
 
-        val shared = sharedApplication.get()
-        if (shared) {
+        if (sharedApplication.get()) {
             val scenarioExecutor = ScenarioExecutor(
                 energyProfilerFactory = { measurement.components.EnergyProfiler() },
                 loadGeneratorFactory = { measurement.components.LoadGenerator() }
@@ -104,6 +101,17 @@ abstract class RunScenarioMatrixTask : DefaultTask() {
             ScenarioBatchRunner(scenarioExecutor).runBatch(configs)
         } else {
             configs.forEach { MeasurementRunner(it).run() }
+        }
+    }
+
+    private data class ScenarioDefaults(val iterations: Int, val repetitions: Int)
+
+    private fun classify(path: String): ScenarioDefaults {
+        val normalized = path.replace('\\', '/')
+        return when {
+            normalized.contains("scenarios/Unit Test Scenarios/Method Tests/") -> ScenarioDefaults(iterations = 50, repetitions = 3)
+            normalized.contains("scenarios/Unit Test Scenarios/Component Tests/") -> ScenarioDefaults(iterations = 20, repetitions = 3)
+            else -> ScenarioDefaults(iterations = 0, repetitions = 2)
         }
     }
 }
