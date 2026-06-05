@@ -11,9 +11,9 @@ on:
         required: false
         default: ''
       scenario_limit:
-        description: 'Temporary cap for faster CI runs (default: 4)'
+        description: 'Optional cap for faster CI runs (default: 0 = all scenarios)'
         required: false
-        default: '4'
+        default: '0'
       baseline_branch:
         description: 'Branch to pull baseline artifacts from (default: main)'
         required: false
@@ -196,7 +196,7 @@ jobs:
           ./gradlew runAllScenariosBatch \
             -PjoularCoreExecutablePath="${{ github.workspace }}/build/tools/joularcore-dist/joularcore" \
             -PappStartupTimeoutMillis=300000 \
-            -PscenarioLimit=${{ inputs.scenario_limit || '4' }} \
+            -PscenarioLimit=${{ inputs.scenario_limit || '0' }} \
             -PsharedApp=true \
             --console=plain
       - name: Verify measurement output exists
