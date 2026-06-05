@@ -26,6 +26,14 @@ on:
         description: 'Set to false when seeding a baseline run without comparisons'
         required: false
         default: 'true'
+      publish_dashboard:
+        description: 'Publish dashboard/pages output'
+        required: false
+        default: 'false'
+      create_pr_comment:
+        description: 'Create PR comment when possible / print manual summary output'
+        required: false
+        default: 'true'
 
 env:
   BASELINE_BRANCH: ${{ github.event.inputs.baseline_branch || vars.ENERGY_BASELINE_BRANCH || 'main' }}
@@ -328,17 +336,25 @@ jobs:
         if: env.COMPARE_BASELINE == 'true'
         run: node scripts/ci/pr-measurement-comment.mjs --catalog=build/dashboard/data/catalog.json --commit=${{ github.sha }} --output=pr-comment.md --limit=15
       - name: Attach energy diff to PR comment
-        if: github.event_name == 'pull_request'
+        if: (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && (github.event_name != 'workflow_dispatch' || github.event.inputs.create_pr_comment != 'false')
         run: |
           if [ -f build/dashboard/data/energy-diff.md ]; then
             printf '\n\n%s\n' "$(cat build/dashboard/data/energy-diff.md)" >> pr-comment.md
           fi
       - name: Comment with measurement summary
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && (github.event_name != 'workflow_dispatch' || github.event.inputs.create_pr_comment != 'false')
         uses: peter-evans/create-or-update-comment@v4
         with:
           issue-number: ${{ github.event.pull_request.number }}
           body-path: pr-comment.md
+      - name: Print measurement summary for manual runs
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.create_pr_comment != 'false'
+        run: |
+          if [ -f pr-comment.md ]; then
+            cat pr-comment.md
+          else
+            echo "No measurement summary generated."
+          fi
       - name: Upload dashboard data
         if: always()
         uses: actions/upload-artifact@v4
@@ -363,7 +379,7 @@ jobs:
   publish-dashboard:
     runs-on: self-hosted
     needs: summarize
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.event.inputs.publish_dashboard == 'true')
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
