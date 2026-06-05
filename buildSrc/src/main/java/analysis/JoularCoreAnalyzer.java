@@ -6,12 +6,14 @@ import java.io.*;
 import java.nio.file.*;
 import java.nio.file.StandardCopyOption;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class JoularCoreAnalyzer {
 
-    private static final String CSV_HEADER = "Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (ms), Avg Request Waiting Time (ms), Avg Request Duration (ms), Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W), Avg Process Power (% of Total)";
+    private static final String CSV_HEADER = "Run Folder,Iterations,Max Process Power (W),CPU Usage at Max Process (%),Total Power at Max Process (W),Avg Iteration Duration (ms),Avg Request Waiting Time (ms),Avg Request Duration (ms),Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W),Avg Process Power (% of Total)";
 
-    private static final String STATISTICS_CSV_HEADER = "Original Variance (avgProcessPower), Outliers Removed, Cleaned Variance (avgProcessPower), Avg Max Process Power (W), Avg CPU Usage at Max Process (%), Avg Total Power at Max Process (W), Avg Iteration Duration (ms), Avg Request Waiting Time (ms), Avg Request Duration (ms), Avg Process Power (W), Avg CPU Usage (%), Avg Total Power (W), Avg Process Power (% of Total)";
+    private static final String STATISTICS_CSV_HEADER = "Original Variance (avgProcessPower),Outliers Removed,Cleaned Variance (avgProcessPower),Avg Max Process Power (W),Avg CPU Usage at Max Process (%),Avg Total Power at Max Process (W),Avg Iteration Duration (ms),Avg Request Waiting Time (ms),Avg Request Duration (ms),Avg Process Power (W),Avg CPU Usage (%),Avg Total Power (W),Avg Process Power (% of Total)";
 
     public static void main(String[] args) throws Exception {
         // Keep a sensible default but allow an override passed as the first argument.
@@ -41,7 +43,8 @@ public class JoularCoreAnalyzer {
         List<RunMetrics> allMetrics = new ArrayList<>();
 
         for (int i = 0; i < csvFiles.size(); i++) {
-            RunMetrics metrics = analyzeFiles(csvFiles.get(i), loadTestingOutputFiles.get(i));
+            Path k6SummaryFile = i < loadTestingOutputFiles.size() ? loadTestingOutputFiles.get(i) : null;
+            RunMetrics metrics = analyzeFiles(csvFiles.get(i), k6SummaryFile);
             if (metrics != null) {
                 allMetrics.add(metrics);
             }
@@ -66,7 +69,7 @@ public class JoularCoreAnalyzer {
  
         // Write run analysis CSV
         try (BufferedWriter writer = Files.newBufferedWriter(outputFileRunAnalysis)) {
-writer.write(CSV_HEADER);
+            writer.write(CSV_HEADER);
             writer.newLine();
 
             for (RunMetrics m : allMetrics) {
@@ -139,7 +142,8 @@ writer.write(CSV_HEADER);
                 if (line.isEmpty()) continue;
 
                 String[] parts = line.split(",");
-                if (parts.length <= Math.max(timestampIdx, Math.max(totalPowerIdx, Math.max(cpuUsageIdx, processPowerIdx)))) {
+                int maxIdx = Math.max(timestampIdx, Math.max(totalPowerIdx, Math.max(cpuUsageIdx, processPowerIdx)));
+                if (parts.length <= maxIdx) {
                     continue;
                 }
 
@@ -154,7 +158,7 @@ writer.write(CSV_HEADER);
                     cpuUsages.add(cpuUsage);
                     processPowers.add(processPower);
                 } catch (NumberFormatException e) {
-                    // do nothing
+                    // Skip rows with invalid numeric data
                 }
             }
         } catch (IOException e) {
@@ -187,8 +191,6 @@ writer.write(CSV_HEADER);
             sumCpuUsage += cpuUsages.get(i);
         }
 
-
-
         // Data from k6 summary
         double avgIterationDuration = 0.0;
         double avgReqWaitingTime = 0.0;
@@ -213,7 +215,7 @@ writer.write(CSV_HEADER);
                     }
                 }
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                throw new IllegalStateException("Failed to read k6 summary file: " + k6SummaryFile, e);
             }
 
         }
@@ -248,9 +250,9 @@ writer.write(CSV_HEADER);
     /**
      * Computed metrics for a single measurement run.
      */
-        record RunMetrics(String runFolderName, int measurements, double maxProcessPower, double cpuAtMaxProcess,
-                   double totalPowerAtMaxProcess, double avgIterationDuration, double avgReqWaitingTime, double avgReqDuration,
-                   double avgProcessPower, double avgCpuUsage, double avgTotalPower, double avgProcessPowerPercentOfTotal) {
+    record RunMetrics(String runFolderName, int measurements, double maxProcessPower, double cpuAtMaxProcess,
+                      double totalPowerAtMaxProcess, double avgIterationDuration, double avgReqWaitingTime, double avgReqDuration,
+                      double avgProcessPower, double avgCpuUsage, double avgTotalPower, double avgProcessPowerPercentOfTotal) {
 
         String toCsvRow() {
             return String.join(",",
@@ -435,7 +437,7 @@ writer.write(CSV_HEADER);
         if (folderName == null) {
             return 0;
         }
-        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("_i(\\d+)").matcher(folderName);
+        Matcher matcher = Pattern.compile("_i(\\d+)").matcher(folderName);
         if (matcher.find()) {
             try {
                 return Integer.parseInt(matcher.group(1));
